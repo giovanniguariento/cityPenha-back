@@ -7,6 +7,12 @@ const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 const MAX_CONTENT_LENGTH = 2000;
 
+/** Normalizes a user-supplied page size: NaN/non-numeric → default, otherwise clamped to 1..MAX_LIMIT. */
+export function normalizeLimit(limit?: number): number {
+  if (typeof limit !== 'number' || Number.isNaN(limit)) return DEFAULT_LIMIT;
+  return Math.min(Math.max(Math.trunc(limit), 1), MAX_LIMIT);
+}
+
 export interface ListOptions {
   cursor?: string;
   limit?: number;
@@ -34,7 +40,7 @@ function toView(
     content: comment.content,
     author: {
       id: comment.user.id,
-      name: comment.user.nickname ?? comment.user.name,
+      name: comment.user.nickname?.trim() || comment.user.name,
       avatarUrl: comment.user.photoUrl,
     },
     createdAt: comment.createdAt.toISOString(),
@@ -107,11 +113,11 @@ export class CommentService {
     { cursor, limit }: ListOptions,
     viewerId?: string
   ): Promise<ListResult> {
-    const take = Math.min(limit ?? DEFAULT_LIMIT, MAX_LIMIT);
+    const take = normalizeLimit(limit);
 
     const comments = await prisma.comment.findMany({
       where: { wordpressPostId, parentId: null },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: take + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       include: {
@@ -146,11 +152,11 @@ export class CommentService {
     // Replies always target the root comment.
     const rootId = parent.parentId ?? parent.id;
 
-    const take = Math.min(limit ?? DEFAULT_LIMIT, MAX_LIMIT);
+    const take = normalizeLimit(limit);
 
     const replies = await prisma.comment.findMany({
       where: { parentId: rootId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: take + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       include: {
@@ -186,9 +192,12 @@ export class CommentService {
     if (parentId) {
       const parent = await prisma.comment.findUnique({
         where: { id: parentId },
-        select: { id: true, parentId: true },
+        select: { id: true, parentId: true, wordpressPostId: true },
       });
-      if (!parent) throw notFound('Parent comment not found');
+      // A parent from another post must look like a missing one (no cross-post injection).
+      if (!parent || parent.wordpressPostId !== wordpressPostId) {
+        throw notFound('Parent comment not found');
+      }
       resolvedParentId = parent.parentId ?? parent.id;
     }
 
@@ -226,7 +235,12 @@ export class CommentService {
     return { liked: !existing, likeCount };
   }
 
-  async delete(userId: string, commentId: string): Promise<void> {
+  /**
+   * Deletes a comment (cascading to its replies) and returns the IDs whose comment XP must be
+   * revoked: the deleted comment plus any cascaded replies authored by the same user.
+   * Third-party replies are removed but their authors keep the XP they earned.
+   */
+  async delete(userId: string, commentId: string): Promise<{ revokedCommentIds: string[] }> {
     const comment = await prisma.comment.findUnique({
       where: { id: commentId },
       select: { userId: true },
@@ -236,7 +250,12 @@ export class CommentService {
       const { forbidden } = await import('../lib/httpErrors');
       throw forbidden('You can only delete your own comments');
     }
+    const ownReplies = await prisma.comment.findMany({
+      where: { parentId: commentId, userId },
+      select: { id: true },
+    });
     await prisma.comment.delete({ where: { id: commentId } });
+    return { revokedCommentIds: [commentId, ...ownReplies.map((r) => r.id)] };
   }
 }
 

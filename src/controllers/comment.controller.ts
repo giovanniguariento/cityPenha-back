@@ -8,6 +8,13 @@ import { verifyWordpressPostExists } from '../helpers/post.helper';
 
 const MAX_CONTENT_LENGTH = 2000;
 
+/** Parses `?limit=`; missing/non-numeric → undefined (service applies default). Range clamping lives in the service. */
+function parseLimitParam(raw: unknown): number | undefined {
+  if (typeof raw !== 'string' || !raw.trim()) return undefined;
+  const parsed = Number(raw);
+  return Number.isNaN(parsed) ? undefined : parsed;
+}
+
 export class CommentController {
   constructor(
     private readonly commentService: CommentService,
@@ -20,7 +27,7 @@ export class CommentController {
     if (!Number.isFinite(wordpressPostId)) throw badRequest('Invalid post id');
 
     const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
-    const limit = req.query.limit ? Number(req.query.limit) : undefined;
+    const limit = parseLimitParam(req.query.limit);
 
     const viewerId = req.appUser?.id;
     const { comments, nextCursor } = await this.commentService.listTopLevel(
@@ -37,7 +44,7 @@ export class CommentController {
     const { commentId } = req.params;
 
     const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
-    const limit = req.query.limit ? Number(req.query.limit) : undefined;
+    const limit = parseLimitParam(req.query.limit);
 
     const viewerId = req.appUser?.id;
     const { comments, nextCursor } = await this.commentService.listReplies(
@@ -119,8 +126,21 @@ export class CommentController {
     if (!user) throw unauthorized('Unauthorized');
 
     const { commentId } = req.params;
-    await this.commentService.delete(user.id, commentId);
+    const { revokedCommentIds } = await this.commentService.delete(user.id, commentId);
+    const snapshot = await gamification.notify('comment.removed', {
+      userId: user.id,
+      commentId,
+      revokedCommentIds,
+    });
 
-    sendJsonSuccess(res, { id: commentId });
+    sendJsonSuccess(res, {
+      id: commentId,
+      user: snapshot.user,
+      completedMissionsCount: snapshot.completedMissionsCount,
+      missions: snapshot.missions,
+      badges: snapshot.badges,
+      level: snapshot.level,
+      rewards: snapshot.rewards,
+    });
   };
 }

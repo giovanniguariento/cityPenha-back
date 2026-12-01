@@ -36,11 +36,21 @@ export class ExperienceCommentController {
     const { commentId } = req.params;
     if (!commentId) throw validationError('Missing commentId');
 
-    await experienceCommentService.delete(user.id, commentId);
-    await gamification.notify('experience.comment.removed', {
+    const { revokedCommentIds } = await experienceCommentService.delete(user.id, commentId);
+    const snapshot = await gamification.notify('experience.comment.removed', {
       userId: user.id,
       experienceCommentId: commentId,
+      revokedCommentIds,
     });
-    sendJsonSuccess(res, { deleted: true });
+    sendJsonSuccess(res, {
+      deleted: true,
+      id: commentId,
+      user: snapshot.user,
+      completedMissionsCount: snapshot.completedMissionsCount,
+      missions: snapshot.missions,
+      badges: snapshot.badges,
+      level: snapshot.level,
+      rewards: snapshot.rewards,
+    });
   };
 }

@@ -82,7 +82,7 @@ export class ExperienceCommentService {
 
     const comments = await prisma.experienceComment.findMany({
       where: { experienceId, parentId: null },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: take + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       include: {
@@ -118,7 +118,7 @@ export class ExperienceCommentService {
 
     const replies = await prisma.experienceComment.findMany({
       where: { parentId: rootId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: take + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       include: {
@@ -213,7 +213,11 @@ export class ExperienceCommentService {
     return { liked: !existing, likeCount };
   }
 
-  async delete(userId: string, commentId: string): Promise<void> {
+  /**
+   * Deletes a comment (cascading to its replies) and returns the IDs whose comment XP must be
+   * revoked: the deleted comment plus any cascaded replies authored by the same user.
+   */
+  async delete(userId: string, commentId: string): Promise<{ revokedCommentIds: string[] }> {
     const comment = await prisma.experienceComment.findUnique({
       where: { id: commentId },
       select: { userId: true, experienceId: true },
@@ -223,9 +227,12 @@ export class ExperienceCommentService {
       throw forbidden('You can only delete your own comments');
     }
 
-    const replyCount = await prisma.experienceComment.count({
+    const replies = await prisma.experienceComment.findMany({
       where: { parentId: commentId },
+      select: { id: true, userId: true },
     });
+    const replyCount = replies.length;
+    const ownReplyIds = replies.filter((r) => r.userId === userId).map((r) => r.id);
 
     await prisma.$transaction(async (tx) => {
       await tx.experienceComment.delete({ where: { id: commentId } });
@@ -234,6 +241,8 @@ export class ExperienceCommentService {
         data: { commentCount: { decrement: 1 + replyCount } },
       });
     });
+
+    return { revokedCommentIds: [commentId, ...ownReplyIds] };
   }
 }
 
