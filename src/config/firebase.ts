@@ -3,10 +3,35 @@ import { logger } from '../lib/logger';
 
 let initialized = false;
 
+function resolveEmulatorProjectId(): string {
+  if (process.env.FIREBASE_PROJECT_ID?.trim()) {
+    return process.env.FIREBASE_PROJECT_ID.trim();
+  }
+  const json = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (json) {
+    try {
+      const parsed = JSON.parse(json) as { project_id?: string };
+      if (parsed.project_id?.trim()) {
+        return parsed.project_id.trim();
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return 'citypenha';
+}
+
 function initFirebaseAdmin(): void {
   if (initialized) return;
 
   try {
+    // Auth Emulator: no real service-account key required.
+    if (process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+      admin.initializeApp({ projectId: resolveEmulatorProjectId() });
+      initialized = true;
+      return;
+    }
+
     const json = process.env.FIREBASE_SERVICE_ACCOUNT;
     if (json) {
       const cred = JSON.parse(json) as admin.ServiceAccount;

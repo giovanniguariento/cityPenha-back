@@ -1,0 +1,18 @@
+# MariaDB isolado para testes locais/CI (opcional; CI usa service container).
+# Uso: docker compose -f docker-compose.test.yml up -d
+services:
+  db-test:
+    image: mariadb:11
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: citypenha_test
+      MYSQL_USER: citypenha
+      MYSQL_PASSWORD: citypenha
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
