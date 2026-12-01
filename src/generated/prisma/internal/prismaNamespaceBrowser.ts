@@ -81,6 +81,8 @@ export const ModelName = {
   Comment: 'Comment',
   CommentLike: 'CommentLike',
   Experience: 'Experience',
+  QrCode: 'QrCode',
+  QrCodeScan: 'QrCodeScan',
   ExperienceLike: 'ExperienceLike',
   ExperienceShare: 'ExperienceShare',
   ExperienceComment: 'ExperienceComment',
@@ -320,6 +322,7 @@ export const UserScalarFieldEnum = {
   canCreateExperiences: 'canCreateExperiences',
   xp: 'xp',
   coins: 'coins',
+  highestLevelNumber: 'highestLevelNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -521,6 +524,35 @@ export const ExperienceScalarFieldEnum = {
 } as const
 
 export type ExperienceScalarFieldEnum = (typeof ExperienceScalarFieldEnum)[keyof typeof ExperienceScalarFieldEnum]
+
+
+export const QrCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  label: 'label',
+  experienceId: 'experienceId',
+  xpReward: 'xpReward',
+  coinReward: 'coinReward',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QrCodeScalarFieldEnum = (typeof QrCodeScalarFieldEnum)[keyof typeof QrCodeScalarFieldEnum]
+
+
+export const QrCodeScanScalarFieldEnum = {
+  id: 'id',
+  qrCodeId: 'qrCodeId',
+  userId: 'userId',
+  scanDay: 'scanDay',
+  xpGranted: 'xpGranted',
+  coinsGranted: 'coinsGranted',
+  createdAt: 'createdAt'
+} as const
+
+export type QrCodeScanScalarFieldEnum = (typeof QrCodeScanScalarFieldEnum)[keyof typeof QrCodeScanScalarFieldEnum]
 
 
 export const ExperienceLikeScalarFieldEnum = {
@@ -912,6 +944,26 @@ export const ExperienceOrderByRelevanceFieldEnum = {
 } as const
 
 export type ExperienceOrderByRelevanceFieldEnum = (typeof ExperienceOrderByRelevanceFieldEnum)[keyof typeof ExperienceOrderByRelevanceFieldEnum]
+
+
+export const QrCodeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  code: 'code',
+  label: 'label',
+  experienceId: 'experienceId'
+} as const
+
+export type QrCodeOrderByRelevanceFieldEnum = (typeof QrCodeOrderByRelevanceFieldEnum)[keyof typeof QrCodeOrderByRelevanceFieldEnum]
+
+
+export const QrCodeScanOrderByRelevanceFieldEnum = {
+  id: 'id',
+  qrCodeId: 'qrCodeId',
+  userId: 'userId',
+  scanDay: 'scanDay'
+} as const
+
+export type QrCodeScanOrderByRelevanceFieldEnum = (typeof QrCodeScanOrderByRelevanceFieldEnum)[keyof typeof QrCodeScanOrderByRelevanceFieldEnum]
 
 
 export const ExperienceLikeOrderByRelevanceFieldEnum = {

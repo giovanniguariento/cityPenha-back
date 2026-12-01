@@ -168,6 +168,16 @@ export type CommentLike = Prisma.CommentLikeModel
  */
 export type Experience = Prisma.ExperienceModel
 /**
+ * Model QrCode
+ * QR Code de check-in associado a um evento da Agenda. Exclusão = revokedAt (histórico preservado).
+ */
+export type QrCode = Prisma.QrCodeModel
+/**
+ * Model QrCodeScan
+ * Uma leitura premiada por usuário/QR/dia civil BR (scanDay = YYYY-MM-DD).
+ */
+export type QrCodeScan = Prisma.QrCodeScanModel
+/**
  * Model ExperienceLike
  * 
  */

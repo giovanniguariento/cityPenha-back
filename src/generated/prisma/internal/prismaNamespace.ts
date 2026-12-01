@@ -414,6 +414,8 @@ export const ModelName = {
   Comment: 'Comment',
   CommentLike: 'CommentLike',
   Experience: 'Experience',
+  QrCode: 'QrCode',
+  QrCodeScan: 'QrCodeScan',
   ExperienceLike: 'ExperienceLike',
   ExperienceShare: 'ExperienceShare',
   ExperienceComment: 'ExperienceComment',
@@ -433,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "wp_commentmeta" | "wp_comments" | "wp_links" | "wp_options" | "wp_postmeta" | "wp_posts" | "wp_ppma_author_categories" | "wp_ppma_author_categories_meta" | "wp_ppma_author_relationships" | "wp_term_relationships" | "wp_term_taxonomy" | "wp_termmeta" | "wp_terms" | "wp_usermeta" | "wp_users" | "user" | "postFolder" | "favorite" | "readPost" | "postView" | "likedPost" | "mission" | "badge" | "userBadge" | "userMission" | "level" | "rewardLedger" | "comment" | "commentLike" | "experience" | "experienceLike" | "experienceShare" | "experienceComment" | "experienceCommentLike"
+    modelProps: "wp_commentmeta" | "wp_comments" | "wp_links" | "wp_options" | "wp_postmeta" | "wp_posts" | "wp_ppma_author_categories" | "wp_ppma_author_categories_meta" | "wp_ppma_author_relationships" | "wp_term_relationships" | "wp_term_taxonomy" | "wp_termmeta" | "wp_terms" | "wp_usermeta" | "wp_users" | "user" | "postFolder" | "favorite" | "readPost" | "postView" | "likedPost" | "mission" | "badge" | "userBadge" | "userMission" | "level" | "rewardLedger" | "comment" | "commentLike" | "experience" | "qrCode" | "qrCodeScan" | "experienceLike" | "experienceShare" | "experienceComment" | "experienceCommentLike"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2417,6 +2419,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QrCode: {
+      payload: Prisma.$QrCodePayload<ExtArgs>
+      fields: Prisma.QrCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QrCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QrCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>
+        }
+        findFirst: {
+          args: Prisma.QrCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QrCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>
+        }
+        findMany: {
+          args: Prisma.QrCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>[]
+        }
+        create: {
+          args: Prisma.QrCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>
+        }
+        createMany: {
+          args: Prisma.QrCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.QrCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>
+        }
+        update: {
+          args: Prisma.QrCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.QrCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QrCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.QrCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodePayload>
+        }
+        aggregate: {
+          args: Prisma.QrCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQrCode>
+        }
+        groupBy: {
+          args: Prisma.QrCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QrCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QrCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QrCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    QrCodeScan: {
+      payload: Prisma.$QrCodeScanPayload<ExtArgs>
+      fields: Prisma.QrCodeScanFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QrCodeScanFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QrCodeScanFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>
+        }
+        findFirst: {
+          args: Prisma.QrCodeScanFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QrCodeScanFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>
+        }
+        findMany: {
+          args: Prisma.QrCodeScanFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>[]
+        }
+        create: {
+          args: Prisma.QrCodeScanCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>
+        }
+        createMany: {
+          args: Prisma.QrCodeScanCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.QrCodeScanDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>
+        }
+        update: {
+          args: Prisma.QrCodeScanUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>
+        }
+        deleteMany: {
+          args: Prisma.QrCodeScanDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QrCodeScanUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.QrCodeScanUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QrCodeScanPayload>
+        }
+        aggregate: {
+          args: Prisma.QrCodeScanAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQrCodeScan>
+        }
+        groupBy: {
+          args: Prisma.QrCodeScanGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QrCodeScanGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QrCodeScanCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QrCodeScanCountAggregateOutputType> | number
+        }
+      }
+    }
     ExperienceLike: {
       payload: Prisma.$ExperienceLikePayload<ExtArgs>
       fields: Prisma.ExperienceLikeFieldRefs
@@ -2937,6 +3071,7 @@ export const UserScalarFieldEnum = {
   canCreateExperiences: 'canCreateExperiences',
   xp: 'xp',
   coins: 'coins',
+  highestLevelNumber: 'highestLevelNumber',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3138,6 +3273,35 @@ export const ExperienceScalarFieldEnum = {
 } as const
 
 export type ExperienceScalarFieldEnum = (typeof ExperienceScalarFieldEnum)[keyof typeof ExperienceScalarFieldEnum]
+
+
+export const QrCodeScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  label: 'label',
+  experienceId: 'experienceId',
+  xpReward: 'xpReward',
+  coinReward: 'coinReward',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type QrCodeScalarFieldEnum = (typeof QrCodeScalarFieldEnum)[keyof typeof QrCodeScalarFieldEnum]
+
+
+export const QrCodeScanScalarFieldEnum = {
+  id: 'id',
+  qrCodeId: 'qrCodeId',
+  userId: 'userId',
+  scanDay: 'scanDay',
+  xpGranted: 'xpGranted',
+  coinsGranted: 'coinsGranted',
+  createdAt: 'createdAt'
+} as const
+
+export type QrCodeScanScalarFieldEnum = (typeof QrCodeScanScalarFieldEnum)[keyof typeof QrCodeScanScalarFieldEnum]
 
 
 export const ExperienceLikeScalarFieldEnum = {
@@ -3531,6 +3695,26 @@ export const ExperienceOrderByRelevanceFieldEnum = {
 export type ExperienceOrderByRelevanceFieldEnum = (typeof ExperienceOrderByRelevanceFieldEnum)[keyof typeof ExperienceOrderByRelevanceFieldEnum]
 
 
+export const QrCodeOrderByRelevanceFieldEnum = {
+  id: 'id',
+  code: 'code',
+  label: 'label',
+  experienceId: 'experienceId'
+} as const
+
+export type QrCodeOrderByRelevanceFieldEnum = (typeof QrCodeOrderByRelevanceFieldEnum)[keyof typeof QrCodeOrderByRelevanceFieldEnum]
+
+
+export const QrCodeScanOrderByRelevanceFieldEnum = {
+  id: 'id',
+  qrCodeId: 'qrCodeId',
+  userId: 'userId',
+  scanDay: 'scanDay'
+} as const
+
+export type QrCodeScanOrderByRelevanceFieldEnum = (typeof QrCodeScanOrderByRelevanceFieldEnum)[keyof typeof QrCodeScanOrderByRelevanceFieldEnum]
+
+
 export const ExperienceLikeOrderByRelevanceFieldEnum = {
   id: 'id',
   experienceId: 'experienceId',
@@ -3755,6 +3939,8 @@ export type GlobalOmitConfig = {
   comment?: Prisma.CommentOmit
   commentLike?: Prisma.CommentLikeOmit
   experience?: Prisma.ExperienceOmit
+  qrCode?: Prisma.QrCodeOmit
+  qrCodeScan?: Prisma.QrCodeScanOmit
   experienceLike?: Prisma.ExperienceLikeOmit
   experienceShare?: Prisma.ExperienceShareOmit
   experienceComment?: Prisma.ExperienceCommentOmit

@@ -243,6 +243,8 @@ model User {
   // Gamification
   xp    Int @default(0)
   coins Int @default(0)
+  /// Maior nível já alcançado (high-water mark). O nível exibido nunca fica abaixo dele.
+  highestLevelNumber Int @default(0) @map("highest_level_number")
 
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -259,6 +261,7 @@ model User {
   experienceShares         ExperienceShare[]
   experienceComments       ExperienceComment[]
   experienceCommentLikes   ExperienceCommentLike[]
+  qrCodeScans              QrCodeScan[]
 
   @@map("users")
 }
@@ -528,11 +531,48 @@ model Experience {
   likes    ExperienceLike[]
   shares   ExperienceShare[]
   comments ExperienceComment[]
+  qrCodes  QrCode[]
 
   @@index([status, startsAt])
   @@index([status, featured, startsAt])
   @@index([createdByUserId])
   @@map("experiences")
+}
+
+/// QR Code de check-in associado a um evento da Agenda. Exclusão = revokedAt (histórico preservado).
+model QrCode {
+  id           String      @id @default(uuid())
+  code         String      @unique @db.VarChar(64)
+  label        String      @db.VarChar(191)
+  experienceId String?
+  experience   Experience? @relation(fields: [experienceId], references: [id], onDelete: SetNull)
+  xpReward     Int         @default(0)
+  coinReward   Int         @default(0)
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  scans        QrCodeScan[]
+
+  @@index([experienceId])
+  @@map("qr_codes")
+}
+
+/// Uma leitura premiada por usuário/QR/dia civil BR (scanDay = YYYY-MM-DD).
+model QrCodeScan {
+  id           String   @id @default(uuid())
+  qrCodeId     String
+  qrCode       QrCode   @relation(fields: [qrCodeId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scanDay      String   @db.Char(10)
+  xpGranted    Int
+  coinsGranted Int
+  createdAt    DateTime @default(now())
+
+  @@unique([qrCodeId, userId, scanDay])
+  @@index([userId])
+  @@map("qr_code_scans")
 }
 
 model ExperienceLike {

@@ -364,6 +364,7 @@ export type ExperienceWhereInput = {
   likes?: Prisma.ExperienceLikeListRelationFilter
   shares?: Prisma.ExperienceShareListRelationFilter
   comments?: Prisma.ExperienceCommentListRelationFilter
+  qrCodes?: Prisma.QrCodeListRelationFilter
 }
 
 export type ExperienceOrderByWithRelationInput = {
@@ -393,6 +394,7 @@ export type ExperienceOrderByWithRelationInput = {
   likes?: Prisma.ExperienceLikeOrderByRelationAggregateInput
   shares?: Prisma.ExperienceShareOrderByRelationAggregateInput
   comments?: Prisma.ExperienceCommentOrderByRelationAggregateInput
+  qrCodes?: Prisma.QrCodeOrderByRelationAggregateInput
   _relevance?: Prisma.ExperienceOrderByRelevanceInput
 }
 
@@ -426,6 +428,7 @@ export type ExperienceWhereUniqueInput = Prisma.AtLeast<{
   likes?: Prisma.ExperienceLikeListRelationFilter
   shares?: Prisma.ExperienceShareListRelationFilter
   comments?: Prisma.ExperienceCommentListRelationFilter
+  qrCodes?: Prisma.QrCodeListRelationFilter
 }, "id" | "slug">
 
 export type ExperienceOrderByWithAggregationInput = {
@@ -512,6 +515,7 @@ export type ExperienceCreateInput = {
   likes?: Prisma.ExperienceLikeCreateNestedManyWithoutExperienceInput
   shares?: Prisma.ExperienceShareCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceUncheckedCreateInput = {
@@ -540,6 +544,7 @@ export type ExperienceUncheckedCreateInput = {
   likes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutExperienceInput
   shares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeUncheckedCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceUpdateInput = {
@@ -568,6 +573,7 @@ export type ExperienceUpdateInput = {
   likes?: Prisma.ExperienceLikeUpdateManyWithoutExperienceNestedInput
   shares?: Prisma.ExperienceShareUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceUncheckedUpdateInput = {
@@ -596,6 +602,7 @@ export type ExperienceUncheckedUpdateInput = {
   likes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutExperienceNestedInput
   shares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUncheckedUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceCreateManyInput = {
@@ -775,6 +782,11 @@ export type ExperienceSumOrderByAggregateInput = {
   shareCount?: Prisma.SortOrder
 }
 
+export type ExperienceNullableScalarRelationFilter = {
+  is?: Prisma.ExperienceWhereInput | null
+  isNot?: Prisma.ExperienceWhereInput | null
+}
+
 export type ExperienceScalarRelationFilter = {
   is?: Prisma.ExperienceWhereInput
   isNot?: Prisma.ExperienceWhereInput
@@ -820,6 +832,22 @@ export type ExperienceUncheckedUpdateManyWithoutCreatedByNestedInput = {
   update?: Prisma.ExperienceUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.ExperienceUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.ExperienceUpdateManyWithWhereWithoutCreatedByInput | Prisma.ExperienceUpdateManyWithWhereWithoutCreatedByInput[]
   deleteMany?: Prisma.ExperienceScalarWhereInput | Prisma.ExperienceScalarWhereInput[]
+}
+
+export type ExperienceCreateNestedOneWithoutQrCodesInput = {
+  create?: Prisma.XOR<Prisma.ExperienceCreateWithoutQrCodesInput, Prisma.ExperienceUncheckedCreateWithoutQrCodesInput>
+  connectOrCreate?: Prisma.ExperienceCreateOrConnectWithoutQrCodesInput
+  connect?: Prisma.ExperienceWhereUniqueInput
+}
+
+export type ExperienceUpdateOneWithoutQrCodesNestedInput = {
+  create?: Prisma.XOR<Prisma.ExperienceCreateWithoutQrCodesInput, Prisma.ExperienceUncheckedCreateWithoutQrCodesInput>
+  connectOrCreate?: Prisma.ExperienceCreateOrConnectWithoutQrCodesInput
+  upsert?: Prisma.ExperienceUpsertWithoutQrCodesInput
+  disconnect?: Prisma.ExperienceWhereInput | boolean
+  delete?: Prisma.ExperienceWhereInput | boolean
+  connect?: Prisma.ExperienceWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ExperienceUpdateToOneWithWhereWithoutQrCodesInput, Prisma.ExperienceUpdateWithoutQrCodesInput>, Prisma.ExperienceUncheckedUpdateWithoutQrCodesInput>
 }
 
 export type ExperienceCreateNestedOneWithoutLikesInput = {
@@ -889,6 +917,7 @@ export type ExperienceCreateWithoutCreatedByInput = {
   likes?: Prisma.ExperienceLikeCreateNestedManyWithoutExperienceInput
   shares?: Prisma.ExperienceShareCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceUncheckedCreateWithoutCreatedByInput = {
@@ -916,6 +945,7 @@ export type ExperienceUncheckedCreateWithoutCreatedByInput = {
   likes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutExperienceInput
   shares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeUncheckedCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceCreateOrConnectWithoutCreatedByInput = {
@@ -972,6 +1002,134 @@ export type ExperienceScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Experience"> | Date | string
 }
 
+export type ExperienceCreateWithoutQrCodesInput = {
+  id?: string
+  slug: string
+  title: string
+  description: string
+  coverUrl: string
+  xpReward?: number
+  featured?: boolean
+  isAd?: boolean
+  venue: string
+  address?: string | null
+  startsAt: Date | string
+  endsAt?: Date | string | null
+  timeLabel: string
+  conditionLabel?: string | null
+  tags: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  status?: string
+  likeCount?: number
+  commentCount?: number
+  shareCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdBy: Prisma.UserCreateNestedOneWithoutExperiencesCreatedInput
+  likes?: Prisma.ExperienceLikeCreateNestedManyWithoutExperienceInput
+  shares?: Prisma.ExperienceShareCreateNestedManyWithoutExperienceInput
+  comments?: Prisma.ExperienceCommentCreateNestedManyWithoutExperienceInput
+}
+
+export type ExperienceUncheckedCreateWithoutQrCodesInput = {
+  id?: string
+  slug: string
+  title: string
+  description: string
+  coverUrl: string
+  xpReward?: number
+  featured?: boolean
+  isAd?: boolean
+  venue: string
+  address?: string | null
+  startsAt: Date | string
+  endsAt?: Date | string | null
+  timeLabel: string
+  conditionLabel?: string | null
+  tags: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  status?: string
+  createdByUserId: string
+  likeCount?: number
+  commentCount?: number
+  shareCount?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  likes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutExperienceInput
+  shares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutExperienceInput
+  comments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutExperienceInput
+}
+
+export type ExperienceCreateOrConnectWithoutQrCodesInput = {
+  where: Prisma.ExperienceWhereUniqueInput
+  create: Prisma.XOR<Prisma.ExperienceCreateWithoutQrCodesInput, Prisma.ExperienceUncheckedCreateWithoutQrCodesInput>
+}
+
+export type ExperienceUpsertWithoutQrCodesInput = {
+  update: Prisma.XOR<Prisma.ExperienceUpdateWithoutQrCodesInput, Prisma.ExperienceUncheckedUpdateWithoutQrCodesInput>
+  create: Prisma.XOR<Prisma.ExperienceCreateWithoutQrCodesInput, Prisma.ExperienceUncheckedCreateWithoutQrCodesInput>
+  where?: Prisma.ExperienceWhereInput
+}
+
+export type ExperienceUpdateToOneWithWhereWithoutQrCodesInput = {
+  where?: Prisma.ExperienceWhereInput
+  data: Prisma.XOR<Prisma.ExperienceUpdateWithoutQrCodesInput, Prisma.ExperienceUncheckedUpdateWithoutQrCodesInput>
+}
+
+export type ExperienceUpdateWithoutQrCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  xpReward?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  venue?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  conditionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  shareCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneRequiredWithoutExperiencesCreatedNestedInput
+  likes?: Prisma.ExperienceLikeUpdateManyWithoutExperienceNestedInput
+  shares?: Prisma.ExperienceShareUpdateManyWithoutExperienceNestedInput
+  comments?: Prisma.ExperienceCommentUpdateManyWithoutExperienceNestedInput
+}
+
+export type ExperienceUncheckedUpdateWithoutQrCodesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  coverUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  xpReward?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAd?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  venue?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  conditionLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  likeCount?: Prisma.IntFieldUpdateOperationsInput | number
+  commentCount?: Prisma.IntFieldUpdateOperationsInput | number
+  shareCount?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  likes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutExperienceNestedInput
+  shares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutExperienceNestedInput
+  comments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutExperienceNestedInput
+}
+
 export type ExperienceCreateWithoutLikesInput = {
   id?: string
   slug: string
@@ -997,6 +1155,7 @@ export type ExperienceCreateWithoutLikesInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutExperiencesCreatedInput
   shares?: Prisma.ExperienceShareCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceUncheckedCreateWithoutLikesInput = {
@@ -1024,6 +1183,7 @@ export type ExperienceUncheckedCreateWithoutLikesInput = {
   updatedAt?: Date | string
   shares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeUncheckedCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceCreateOrConnectWithoutLikesInput = {
@@ -1067,6 +1227,7 @@ export type ExperienceUpdateWithoutLikesInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutExperiencesCreatedNestedInput
   shares?: Prisma.ExperienceShareUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceUncheckedUpdateWithoutLikesInput = {
@@ -1094,6 +1255,7 @@ export type ExperienceUncheckedUpdateWithoutLikesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   shares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUncheckedUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceCreateWithoutSharesInput = {
@@ -1121,6 +1283,7 @@ export type ExperienceCreateWithoutSharesInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutExperiencesCreatedInput
   likes?: Prisma.ExperienceLikeCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceUncheckedCreateWithoutSharesInput = {
@@ -1148,6 +1311,7 @@ export type ExperienceUncheckedCreateWithoutSharesInput = {
   updatedAt?: Date | string
   likes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutExperienceInput
   comments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeUncheckedCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceCreateOrConnectWithoutSharesInput = {
@@ -1191,6 +1355,7 @@ export type ExperienceUpdateWithoutSharesInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutExperiencesCreatedNestedInput
   likes?: Prisma.ExperienceLikeUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceUncheckedUpdateWithoutSharesInput = {
@@ -1218,6 +1383,7 @@ export type ExperienceUncheckedUpdateWithoutSharesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUncheckedUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceCreateWithoutCommentsInput = {
@@ -1245,6 +1411,7 @@ export type ExperienceCreateWithoutCommentsInput = {
   createdBy: Prisma.UserCreateNestedOneWithoutExperiencesCreatedInput
   likes?: Prisma.ExperienceLikeCreateNestedManyWithoutExperienceInput
   shares?: Prisma.ExperienceShareCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceUncheckedCreateWithoutCommentsInput = {
@@ -1272,6 +1439,7 @@ export type ExperienceUncheckedCreateWithoutCommentsInput = {
   updatedAt?: Date | string
   likes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutExperienceInput
   shares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutExperienceInput
+  qrCodes?: Prisma.QrCodeUncheckedCreateNestedManyWithoutExperienceInput
 }
 
 export type ExperienceCreateOrConnectWithoutCommentsInput = {
@@ -1315,6 +1483,7 @@ export type ExperienceUpdateWithoutCommentsInput = {
   createdBy?: Prisma.UserUpdateOneRequiredWithoutExperiencesCreatedNestedInput
   likes?: Prisma.ExperienceLikeUpdateManyWithoutExperienceNestedInput
   shares?: Prisma.ExperienceShareUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceUncheckedUpdateWithoutCommentsInput = {
@@ -1342,6 +1511,7 @@ export type ExperienceUncheckedUpdateWithoutCommentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   likes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutExperienceNestedInput
   shares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUncheckedUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceCreateManyCreatedByInput = {
@@ -1393,6 +1563,7 @@ export type ExperienceUpdateWithoutCreatedByInput = {
   likes?: Prisma.ExperienceLikeUpdateManyWithoutExperienceNestedInput
   shares?: Prisma.ExperienceShareUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceUncheckedUpdateWithoutCreatedByInput = {
@@ -1420,6 +1591,7 @@ export type ExperienceUncheckedUpdateWithoutCreatedByInput = {
   likes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutExperienceNestedInput
   shares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutExperienceNestedInput
   comments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutExperienceNestedInput
+  qrCodes?: Prisma.QrCodeUncheckedUpdateManyWithoutExperienceNestedInput
 }
 
 export type ExperienceUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1455,12 +1627,14 @@ export type ExperienceCountOutputType = {
   likes: number
   shares: number
   comments: number
+  qrCodes: number
 }
 
 export type ExperienceCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   likes?: boolean | ExperienceCountOutputTypeCountLikesArgs
   shares?: boolean | ExperienceCountOutputTypeCountSharesArgs
   comments?: boolean | ExperienceCountOutputTypeCountCommentsArgs
+  qrCodes?: boolean | ExperienceCountOutputTypeCountQrCodesArgs
 }
 
 /**
@@ -1494,6 +1668,13 @@ export type ExperienceCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.T
   where?: Prisma.ExperienceCommentWhereInput
 }
 
+/**
+ * ExperienceCountOutputType without action
+ */
+export type ExperienceCountOutputTypeCountQrCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QrCodeWhereInput
+}
+
 
 export type ExperienceSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1522,6 +1703,7 @@ export type ExperienceSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   likes?: boolean | Prisma.Experience$likesArgs<ExtArgs>
   shares?: boolean | Prisma.Experience$sharesArgs<ExtArgs>
   comments?: boolean | Prisma.Experience$commentsArgs<ExtArgs>
+  qrCodes?: boolean | Prisma.Experience$qrCodesArgs<ExtArgs>
   _count?: boolean | Prisma.ExperienceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["experience"]>
 
@@ -1558,6 +1740,7 @@ export type ExperienceInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   likes?: boolean | Prisma.Experience$likesArgs<ExtArgs>
   shares?: boolean | Prisma.Experience$sharesArgs<ExtArgs>
   comments?: boolean | Prisma.Experience$commentsArgs<ExtArgs>
+  qrCodes?: boolean | Prisma.Experience$qrCodesArgs<ExtArgs>
   _count?: boolean | Prisma.ExperienceCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1568,6 +1751,7 @@ export type $ExperiencePayload<ExtArgs extends runtime.Types.Extensions.Internal
     likes: Prisma.$ExperienceLikePayload<ExtArgs>[]
     shares: Prisma.$ExperienceSharePayload<ExtArgs>[]
     comments: Prisma.$ExperienceCommentPayload<ExtArgs>[]
+    qrCodes: Prisma.$QrCodePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1942,6 +2126,7 @@ export interface Prisma__ExperienceClient<T, Null = never, ExtArgs extends runti
   likes<T extends Prisma.Experience$likesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Experience$likesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   shares<T extends Prisma.Experience$sharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Experience$sharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Experience$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Experience$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  qrCodes<T extends Prisma.Experience$qrCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Experience$qrCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QrCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2405,6 +2590,30 @@ export type Experience$commentsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ExperienceCommentScalarFieldEnum | Prisma.ExperienceCommentScalarFieldEnum[]
+}
+
+/**
+ * Experience.qrCodes
+ */
+export type Experience$qrCodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QrCode
+   */
+  select?: Prisma.QrCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QrCode
+   */
+  omit?: Prisma.QrCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QrCodeInclude<ExtArgs> | null
+  where?: Prisma.QrCodeWhereInput
+  orderBy?: Prisma.QrCodeOrderByWithRelationInput | Prisma.QrCodeOrderByWithRelationInput[]
+  cursor?: Prisma.QrCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QrCodeScalarFieldEnum | Prisma.QrCodeScalarFieldEnum[]
 }
 
 /**
