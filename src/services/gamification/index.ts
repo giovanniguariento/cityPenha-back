@@ -12,12 +12,13 @@
  * Listeners adicionais (analytics, push) podem se inscrever via `onDomainEvent`
  * sem acoplar ao engine principal.
  */
+import { Prisma } from '../../generated/prisma/client';
 import { prisma } from '../../lib/prisma';
 import { toBrazilYyyyMmDd } from '../../lib/brTime';
 import { listMetricKeys, registerBuiltInMetrics } from './metrics/index';
 import { MetricCache } from './metrics/registry';
 import { evaluateMissions, viewMissionsForUser } from './engine/missionEngine';
-import { evaluateBadges } from './engine/badgeEngine';
+import { evaluateBadges, viewBadgesForUser } from './engine/badgeEngine';
 import { evaluateLevel } from './engine/levelEngine';
 import { applyReward, getNetLedgerForSource } from './engine/rewardLedger';
 import { emitDomainEvent } from './events/bus';
@@ -32,6 +33,7 @@ import type {
   NotifyResult,
   RewardView,
   Tx,
+  UserSummary,
 } from './types';
 
 function envXp(name: string, fallback: number): number {
@@ -77,17 +79,129 @@ async function loadDaysWithReads(tx: Tx, userId: string): Promise<string[]> {
   return [...new Set(reads.map((r) => toBrazilYyyyMmDd(r.createdAt)))].sort();
 }
 
+const TRANSIENT_TX_MAX_ATTEMPTS = 5;
+const TRANSIENT_TX_BASE_DELAY_MS = 15;
+const TRANSIENT_TX_JITTER_MS = 15;
+
+function isPrismaUniqueViolation(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code?: string }).code === 'P2002'
+  );
+}
+
+function matchesTransientCode(value: unknown): boolean {
+  return (
+    value === 'P2034' ||
+    value === 1020 ||
+    value === '1020' ||
+    value === 'ER_CHECKREAD' ||
+    value === 1213 ||
+    value === '1213' ||
+    value === 'ER_LOCK_DEADLOCK'
+  );
+}
+
+function isTransientTxConflict(err: unknown): boolean {
+  if (typeof err !== 'object' || err === null) return false;
+
+  const record = err as {
+    code?: unknown;
+    errno?: unknown;
+    message?: unknown;
+    meta?: {
+      code?: unknown;
+      driverAdapterError?: {
+        cause?: {
+          code?: unknown;
+          originalCode?: unknown;
+          message?: unknown;
+          originalMessage?: unknown;
+        };
+      };
+    };
+  };
+
+  if (matchesTransientCode(record.code) || matchesTransientCode(record.errno)) {
+    return true;
+  }
+  if (matchesTransientCode(record.meta?.code)) {
+    return true;
+  }
+  const adapterCause = record.meta?.driverAdapterError?.cause;
+  if (
+    matchesTransientCode(adapterCause?.code) ||
+    matchesTransientCode(adapterCause?.originalCode)
+  ) {
+    return true;
+  }
+
+  const messages = [
+    typeof record.message === 'string' ? record.message : '',
+    typeof adapterCause?.message === 'string' ? adapterCause.message : '',
+    typeof adapterCause?.originalMessage === 'string' ? adapterCause.originalMessage : '',
+  ];
+
+  return messages.some(
+    (msg) =>
+      msg.length > 0 &&
+      (/Record has changed since last read/i.test(msg) ||
+        /\bDeadlock\b/i.test(msg) ||
+        /Transaction failed due to a write conflict or a deadlock/i.test(msg))
+  );
+}
+
+function sleepMs(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function runWithTransientTxRetry<T>(operation: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; attempt <= TRANSIENT_TX_MAX_ATTEMPTS; attempt++) {
+    try {
+      return await operation();
+    } catch (err) {
+      if (attempt >= TRANSIENT_TX_MAX_ATTEMPTS || !isTransientTxConflict(err)) {
+        throw err;
+      }
+      const backoff =
+        TRANSIENT_TX_BASE_DELAY_MS * 2 ** (attempt - 1) +
+        Math.floor(Math.random() * TRANSIENT_TX_JITTER_MS);
+      await sleepMs(backoff);
+    }
+  }
+  throw new Error('Unreachable: runWithTransientTxRetry exhausted');
+}
+
+interface ReadSideEffectResult {
+  created: boolean;
+  rewards: RewardView[];
+}
+
 /**
  * Side-effect do evento `read`: garante registro idempotente em `read_posts` e concede
  * `XP_PER_READ` pela primeira vez. Idempotente — chamado de dentro de `notify`.
  */
-async function applyReadSideEffect(tx: Tx, userId: string, wordpressPostId: number): Promise<RewardView[]> {
+async function applyReadSideEffect(
+  tx: Tx,
+  userId: string,
+  wordpressPostId: number
+): Promise<ReadSideEffectResult> {
   const existing = await tx.readPost.findUnique({
     where: { userId_wordpressPostId: { userId, wordpressPostId } },
   });
-  if (existing) return [];
+  if (existing) return { created: false, rewards: [] };
 
-  await tx.readPost.create({ data: { userId, wordpressPostId } });
+  try {
+    await tx.readPost.create({ data: { userId, wordpressPostId } });
+  } catch (err) {
+    if (isPrismaUniqueViolation(err)) {
+      return { created: false, rewards: [] };
+    }
+    throw err;
+  }
+
   const reward = await applyReward({
     tx,
     userId,
@@ -97,7 +211,7 @@ async function applyReadSideEffect(tx: Tx, userId: string, wordpressPostId: numb
     xpDelta: XP_PER_READ,
     meta: { wordpressPostId },
   });
-  return reward ? [reward] : [];
+  return { created: true, rewards: reward ? [reward] : [] };
 }
 
 /**
@@ -115,6 +229,52 @@ async function applyCommentSideEffect(tx: Tx, userId: string, commentId: string)
     meta: { commentId },
   });
   return reward ? [reward] : [];
+}
+
+/**
+ * Estorna o XP de comentário(s) removido(s). Idempotente: só estorna o saldo líquido positivo
+ * do ledger de cada `source`, então revokes duplicados são no-op.
+ */
+async function revokeCommentXp(
+  tx: Tx,
+  userId: string,
+  sourcePrefix: 'COMMENT_XP' | 'EXPERIENCE_COMMENT_XP',
+  commentIds: string[],
+  metaKey: 'commentId' | 'experienceCommentId'
+): Promise<RewardView[]> {
+  const rewards: RewardView[] = [];
+  for (const commentId of new Set(commentIds)) {
+    const source = `${sourcePrefix}:${commentId}`;
+    const net = await getNetLedgerForSource(tx, userId, source);
+    if (net.xp <= 0) continue;
+    const reward = await applyReward({
+      tx,
+      userId,
+      source,
+      reason: 'revoked',
+      coinsDelta: 0,
+      xpDelta: -net.xp,
+      meta: { [metaKey]: commentId },
+    });
+    if (reward) rewards.push(reward);
+  }
+  return rewards;
+}
+
+async function applyCommentRevokeSideEffect(
+  tx: Tx,
+  userId: string,
+  commentIds: string[]
+): Promise<RewardView[]> {
+  return revokeCommentXp(tx, userId, 'COMMENT_XP', commentIds, 'commentId');
+}
+
+async function applyExperienceCommentRevokeSideEffect(
+  tx: Tx,
+  userId: string,
+  commentIds: string[]
+): Promise<RewardView[]> {
+  return revokeCommentXp(tx, userId, 'EXPERIENCE_COMMENT_XP', commentIds, 'experienceCommentId');
 }
 
 async function applyExperienceLikeSideEffect(
@@ -188,6 +348,45 @@ async function applyExperienceCommentSideEffect(
   return reward ? [reward] : [];
 }
 
+/**
+ * Side-effect do evento `qr.scan.added`: concede XP+coins do QR para o dia civil BR.
+ * Idempotente via `source = QR_SCAN:<qrCodeId>:<scanDay>` no ledger.
+ */
+async function applyQrScanSideEffect(tx: Tx, userId: string, qrScanId: string): Promise<RewardView[]> {
+  const scan = await tx.qrCodeScan.findUnique({
+    where: { id: qrScanId },
+    select: {
+      id: true,
+      qrCodeId: true,
+      userId: true,
+      scanDay: true,
+      xpGranted: true,
+      coinsGranted: true,
+    },
+  });
+  if (!scan || scan.userId !== userId) return [];
+
+  const source = `QR_SCAN:${scan.qrCodeId}:${scan.scanDay}`;
+  const net = await getNetLedgerForSource(tx, userId, source);
+  if (net.xp > 0 || net.coins > 0) return [];
+  if (scan.xpGranted === 0 && scan.coinsGranted === 0) return [];
+
+  const reward = await applyReward({
+    tx,
+    userId,
+    source,
+    reason: 'granted',
+    coinsDelta: scan.coinsGranted,
+    xpDelta: scan.xpGranted,
+    meta: {
+      qrScanId: scan.id,
+      qrCodeId: scan.qrCodeId,
+      scanDay: scan.scanDay,
+    },
+  });
+  return reward ? [reward] : [];
+}
+
 export class GamificationFacade {
   /**
    * Publica um evento de domínio e devolve o snapshot atualizado.
@@ -197,96 +396,123 @@ export class GamificationFacade {
     const { userId } = payload;
     if (!userId) throw new Error('notify: userId is required');
 
-    const result = await prisma.$transaction(
-      async (tx) => {
-        const rewards: RewardView[] = [];
+    const result = await runWithTransientTxRetry(() =>
+      prisma.$transaction(
+        async (tx) => {
+          await tx.$queryRaw`SELECT id FROM users WHERE id = ${userId} FOR UPDATE`;
 
-        if (eventType === 'read' && payload.wordpressPostId) {
-          rewards.push(...(await applyReadSideEffect(tx, userId, payload.wordpressPostId)));
+          const rewards: RewardView[] = [];
+          let readCreated: boolean | undefined = eventType === 'read' ? false : undefined;
+
+          if (eventType === 'read' && payload.wordpressPostId) {
+            const readOutcome = await applyReadSideEffect(tx, userId, payload.wordpressPostId);
+            readCreated = readOutcome.created;
+            rewards.push(...readOutcome.rewards);
+          }
+
+          if (eventType === 'comment.added' && payload.commentId) {
+            rewards.push(...(await applyCommentSideEffect(tx, userId, payload.commentId)));
+          }
+
+          if (eventType === 'comment.removed') {
+            const ids = payload.revokedCommentIds ?? (payload.commentId ? [payload.commentId] : []);
+            rewards.push(...(await applyCommentRevokeSideEffect(tx, userId, ids)));
+          }
+
+          if (eventType === 'experience.comment.removed') {
+            const ids =
+              payload.revokedCommentIds ??
+              (payload.experienceCommentId ? [payload.experienceCommentId] : []);
+            rewards.push(...(await applyExperienceCommentRevokeSideEffect(tx, userId, ids)));
+          }
+
+          if (eventType === 'experience.like.added' && payload.experienceId) {
+            rewards.push(
+              ...(await applyExperienceLikeSideEffect(tx, userId, payload.experienceId, true))
+            );
+          }
+          if (eventType === 'experience.like.removed' && payload.experienceId) {
+            rewards.push(
+              ...(await applyExperienceLikeSideEffect(tx, userId, payload.experienceId, false))
+            );
+          }
+          if (eventType === 'experience.share.added' && payload.experienceId) {
+            rewards.push(
+              ...(await applyExperienceShareSideEffect(tx, userId, payload.experienceId))
+            );
+          }
+          if (eventType === 'experience.comment.added' && payload.experienceCommentId) {
+            rewards.push(
+              ...(await applyExperienceCommentSideEffect(
+                tx,
+                userId,
+                payload.experienceCommentId
+              ))
+            );
+          }
+
+          if (eventType === 'qr.scan.added' && payload.qrScanId) {
+            rewards.push(...(await applyQrScanSideEffect(tx, userId, payload.qrScanId)));
+          }
+
+          const [missions, badges, levels] = await Promise.all([
+            loadActiveMissions(tx),
+            loadActiveBadges(tx),
+            loadLevels(tx),
+          ]);
+          const knownMetricKeys = new Set(listMetricKeys());
+          const cache = new MetricCache(userId, tx);
+
+          const missionResult = await evaluateMissions({
+            tx,
+            userId,
+            missions,
+            cache,
+            knownMetricKeys,
+          });
+          rewards.push(...missionResult.rewards);
+
+          // Mission completion changes `missions_completed` → invalida cache antes de badges/level.
+          cache.invalidate('missions_completed');
+
+          const badgeResult = await evaluateBadges({
+            tx,
+            userId,
+            badges,
+            cache,
+            knownMetricKeys,
+          });
+          rewards.push(...badgeResult.rewards);
+
+          const levelResult = await evaluateLevel({ tx, userId, levels });
+          rewards.push(...levelResult.rewards);
+
+          const [user, completedMissionsCount, daysWithReads] = await Promise.all([
+            tx.user.findUniqueOrThrow({
+              where: { id: userId },
+              select: { id: true, xp: true, coins: true },
+            }),
+            tx.userMission.count({ where: { userId, completed: true } }),
+            loadDaysWithReads(tx, userId),
+          ]);
+
+          return {
+            user: user as GamificationUser,
+            completedMissionsCount,
+            daysWithReads,
+            missions: missionResult.views,
+            badges: badgeResult.views,
+            level: levelResult.level,
+            levelProgress: levelResult.progress,
+            rewards,
+            ...(readCreated !== undefined ? { readCreated } : {}),
+          };
+        },
+        {
+          isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+          timeout: 15_000,
         }
-
-        if (eventType === 'comment.added' && payload.commentId) {
-          rewards.push(...(await applyCommentSideEffect(tx, userId, payload.commentId)));
-        }
-
-        if (eventType === 'experience.like.added' && payload.experienceId) {
-          rewards.push(
-            ...(await applyExperienceLikeSideEffect(tx, userId, payload.experienceId, true))
-          );
-        }
-        if (eventType === 'experience.like.removed' && payload.experienceId) {
-          rewards.push(
-            ...(await applyExperienceLikeSideEffect(tx, userId, payload.experienceId, false))
-          );
-        }
-        if (eventType === 'experience.share.added' && payload.experienceId) {
-          rewards.push(
-            ...(await applyExperienceShareSideEffect(tx, userId, payload.experienceId))
-          );
-        }
-        if (eventType === 'experience.comment.added' && payload.experienceCommentId) {
-          rewards.push(
-            ...(await applyExperienceCommentSideEffect(
-              tx,
-              userId,
-              payload.experienceCommentId
-            ))
-          );
-        }
-
-        const [missions, badges, levels] = await Promise.all([
-          loadActiveMissions(tx),
-          loadActiveBadges(tx),
-          loadLevels(tx),
-        ]);
-        const knownMetricKeys = new Set(listMetricKeys());
-        const cache = new MetricCache(userId, tx);
-
-        const missionResult = await evaluateMissions({
-          tx,
-          userId,
-          missions,
-          cache,
-          knownMetricKeys,
-        });
-        rewards.push(...missionResult.rewards);
-
-        // Mission completion changes `missions_completed` → invalida cache antes de badges/level.
-        cache.invalidate('missions_completed');
-
-        const badgeResult = await evaluateBadges({
-          tx,
-          userId,
-          badges,
-          cache,
-          knownMetricKeys,
-        });
-        rewards.push(...badgeResult.rewards);
-
-        const levelResult = await evaluateLevel({ tx, userId, levels });
-        rewards.push(...levelResult.rewards);
-
-        const [user, completedMissionsCount, daysWithReads] = await Promise.all([
-          tx.user.findUniqueOrThrow({
-            where: { id: userId },
-            select: { id: true, xp: true, coins: true },
-          }),
-          tx.userMission.count({ where: { userId, completed: true } }),
-          loadDaysWithReads(tx, userId),
-        ]);
-
-        return {
-          user: user as GamificationUser,
-          completedMissionsCount,
-          daysWithReads,
-          missions: missionResult.views,
-          badges: badgeResult.views,
-          level: levelResult.level,
-          levelProgress: levelResult.progress,
-          rewards,
-        };
-      },
-      { timeout: 15_000 }
+      )
     );
 
     // Emite evento "fora" da transação para não atrapalhar o ROLLBACK em listeners pesados.
@@ -296,10 +522,53 @@ export class GamificationFacade {
   }
 
   /**
-   * Snapshot completo do usuário (sem disparar eventos). Usado em `GET /user/me`.
+   * Snapshot completo do usuário, estritamente read-only (zero escritas: sem grant/revoke,
+   * sem upsert de progresso, sem LEVEL_UP). Usado em `GET /user/me`; a recomputação explícita
+   * fica em `recompute` (`POST /admin/recompute/:userId`) e nos writes via `notify`.
    */
-  async getUserSummary(userId: string): Promise<NotifyResult> {
-    return this.notify('manual_recompute', { userId });
+  async getUserSummary(userId: string): Promise<UserSummary> {
+    const [missions, badges, levels] = await Promise.all([
+      loadActiveMissions(prisma),
+      loadActiveBadges(prisma),
+      loadLevels(prisma),
+    ]);
+    const knownMetricKeys = new Set(listMetricKeys());
+    const cache = new MetricCache(userId, prisma);
+
+    const missionViews = await viewMissionsForUser({
+      tx: prisma,
+      userId,
+      missions,
+      cache,
+      knownMetricKeys,
+    });
+    const badgeViews = await viewBadgesForUser({
+      tx: prisma,
+      userId,
+      badges,
+      cache,
+      knownMetricKeys,
+    });
+    const levelResult = await evaluateLevel({ tx: prisma, userId, levels, readOnly: true });
+
+    const [user, completedMissionsCount, daysWithReads] = await Promise.all([
+      prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { id: true, xp: true, coins: true },
+      }),
+      this.getCompletedMissionsCount(userId),
+      loadDaysWithReads(prisma, userId),
+    ]);
+
+    return {
+      user: user as GamificationUser,
+      completedMissionsCount,
+      daysWithReads,
+      missions: missionViews,
+      badges: badgeViews,
+      level: levelResult.level,
+      levelProgress: levelResult.progress,
+    };
   }
 
   /** Lista de dias (YYYY-MM-DD, fuso BR) em que o usuário leu pelo menos um post. */
@@ -350,68 +619,27 @@ export class GamificationFacade {
   /** Insígnias do usuário (todas as ativas com flag `earned` + progresso). */
   async getUserBadges(userId: string): Promise<BadgeView[]> {
     const badges = await loadActiveBadges(prisma);
-    const knownMetricKeys = new Set(listMetricKeys());
-    const cache = new MetricCache(userId, prisma);
-    const userBadges = await prisma.userBadge.findMany({ where: { userId } });
-    const map = new Map(userBadges.map((ub) => [ub.badgeId, ub]));
-
-    const views: BadgeView[] = [];
-    for (const badge of badges) {
-      let progress: number | null = null;
-      const metricParams = (badge.metricParams ?? null) as Record<string, unknown> | null;
-      if (badge.metricKey && knownMetricKeys.has(badge.metricKey)) {
-        progress = await cache.get(badge.metricKey, metricParams);
-      }
-      const ub = map.get(badge.id);
-      views.push({
-        id: badge.id,
-        key: badge.key,
-        title: badge.title,
-        description: badge.description ?? null,
-        iconUrl: badge.iconUrl ?? null,
-        metricKey: badge.metricKey ?? null,
-        threshold: badge.threshold ?? null,
-        earned: !!ub,
-        earnedAt: ub ? ub.earnedAt.toISOString() : null,
-        progress,
-      });
-    }
-    return views;
+    return viewBadgesForUser({
+      tx: prisma,
+      userId,
+      badges,
+      cache: new MetricCache(userId, prisma),
+      knownMetricKeys: new Set(listMetricKeys()),
+    });
   }
 
-  /** Nível atual (sem efeitos colaterais). Compat com chamadas legadas. */
+  /** Nível atual (sem efeitos colaterais, respeitando o high-water mark). */
   async getUserLevel(userId: string): Promise<LevelView | null> {
     const levels = await loadLevels(prisma);
-    if (levels.length === 0) return null;
-    const [user, completedMissionsCount] = await Promise.all([
-      prisma.user.findUnique({ where: { id: userId } }),
-      this.getCompletedMissionsCount(userId),
-    ]);
-    if (!user) return null;
-    let current = levels[0];
-    for (const level of levels) {
-      if (user.xp >= level.minXp && completedMissionsCount >= level.minCompletedMissions) {
-        current = level;
-      } else {
-        break;
-      }
-    }
-    return {
-      levelNumber: current.levelNumber,
-      minXp: current.minXp,
-      minCompletedMissions: current.minCompletedMissions,
-      title: current.title ?? null,
-      iconUrl: current.iconUrl ?? null,
-    };
+    const r = await evaluateLevel({ tx: prisma, userId, levels, readOnly: true });
+    return r.level;
   }
 
-  /** Snapshot de progresso para a barra de UI; null se não houver levels. */
+  /** Snapshot de progresso para a barra de UI (sem efeitos colaterais); null se não houver levels. */
   async getUserLevelProgress(userId: string): Promise<LevelProgressView | null> {
     const levels = await loadLevels(prisma);
-    if (levels.length === 0) return null;
-    return prisma
-      .$transaction(async (tx) => evaluateLevel({ tx, userId, levels }))
-      .then((r) => r.progress);
+    const r = await evaluateLevel({ tx: prisma, userId, levels, readOnly: true });
+    return r.progress;
   }
 
   /**

@@ -156,8 +156,9 @@ function toView(mission: Mission, um: UserMission | undefined, progress: number)
 }
 
 /**
- * View read-only (sem efeito colateral, sem upsert) — usada em GET /mission para usuários
- * autenticados. Para anônimos use `viewMissionsForAnonymous` no service principal.
+ * View read-only (sem efeito colateral, sem upsert) — usada em GET /mission e GET /user/me
+ * para usuários autenticados. Conclusão vem do `UserMission` persistido; o progresso de
+ * métricas conhecidas é o valor ao vivo (o mesmo que `evaluateMissions` gravaria).
  */
 export async function viewMissionsForUser(args: {
   tx: Tx;
@@ -172,14 +173,15 @@ export async function viewMissionsForUser(args: {
 
   const views: MissionWithProgressView[] = [];
   for (const mission of missions) {
-    let progress = 0;
-    if (knownMetricKeys.has(mission.metricKey)) {
-      const metricParams = (mission.metricParams ?? null) as Record<string, unknown> | null;
-      const raw = await cache.get(mission.metricKey, metricParams);
-      progress = Math.max(0, Math.min(raw, mission.target));
-    }
     const um = map.get(mission.id);
-    views.push(toView(mission, um, progress));
+    if (!knownMetricKeys.has(mission.metricKey)) {
+      views.push(toView(mission, um, 0));
+      continue;
+    }
+    const metricParams = (mission.metricParams ?? null) as Record<string, unknown> | null;
+    const raw = await cache.get(mission.metricKey, metricParams);
+    const progress = Math.max(0, Math.min(raw, mission.target));
+    views.push({ ...toView(mission, um, progress), progress });
   }
   return views;
 }

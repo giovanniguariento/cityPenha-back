@@ -5,7 +5,10 @@
 import type { Request, Response } from 'express';
 import type { ZodError, ZodType } from 'zod';
 import { sendJsonSuccess } from '../lib/apiResponse';
-import { badRequest, notFound, validationError } from '../lib/httpErrors';
+import { Prisma } from '../generated/prisma/client';
+import { badRequest, internalError, isHttpError, notFound, validationError } from '../lib/httpErrors';
+import { logger } from '../lib/logger';
+import { prisma } from '../lib/prisma';
 import { adminGamificationService } from '../services/gamification/admin/service';
 import { gamification } from '../services';
 import { wordpressAccessAdminService } from '../services/admin/wordpressAccess.service';
@@ -26,6 +29,25 @@ function parseBody<T>(schema: ZodType<T>, body: unknown): T {
     throw validationError('Invalid payload', { issues: err.issues });
   }
   return result.data;
+}
+
+/**
+ * Maps errors thrown by the gamification admin CRUD to safe HTTP errors.
+ * Never echoes raw Prisma messages (file paths, invocations, constraint names).
+ */
+function mapAdminCrudError(e: unknown, entity: string, op: 'create' | 'update' | 'delete'): never {
+  // Intentional, user-facing errors (domain validation, Zod, 404s) pass through untouched.
+  if (isHttpError(e)) throw e;
+  if (e instanceof Prisma.PrismaClientKnownRequestError) {
+    if (e.code === 'P2002') {
+      throw badRequest(`A ${entity.toLowerCase()} with this key already exists`);
+    }
+    if (e.code === 'P2025') {
+      throw notFound(`${entity} not found`);
+    }
+  }
+  logger.error({ err: e, entity, op }, 'Admin gamification CRUD failed');
+  throw internalError(`Failed to ${op} ${entity.toLowerCase()}`);
 }
 
 export class AdminController {
@@ -52,7 +74,7 @@ export class AdminController {
       const mission = await adminGamificationService.createMission(input);
       sendJsonSuccess(res, mission, { status: 201 });
     } catch (e) {
-      throw badRequest(e instanceof Error ? e.message : 'Failed to create mission');
+      throw mapAdminCrudError(e, 'Mission', 'create');
     }
   };
 
@@ -62,7 +84,7 @@ export class AdminController {
       const mission = await adminGamificationService.updateMission(req.params.id, input);
       sendJsonSuccess(res, mission);
     } catch (e) {
-      throw badRequest(e instanceof Error ? e.message : 'Failed to update mission');
+      throw mapAdminCrudError(e, 'Mission', 'update');
     }
   };
 
@@ -71,7 +93,7 @@ export class AdminController {
       const deleted = await adminGamificationService.deleteMission(req.params.id);
       sendJsonSuccess(res, { id: deleted.id });
     } catch (e) {
-      throw notFound(e instanceof Error ? e.message : 'Mission not found');
+      throw mapAdminCrudError(e, 'Mission', 'delete');
     }
   };
 
@@ -99,7 +121,7 @@ export class AdminController {
       const badge = await adminGamificationService.createBadge(input);
       sendJsonSuccess(res, badge, { status: 201 });
     } catch (e) {
-      throw badRequest(e instanceof Error ? e.message : 'Failed to create badge');
+      throw mapAdminCrudError(e, 'Badge', 'create');
     }
   };
 
@@ -109,7 +131,7 @@ export class AdminController {
       const badge = await adminGamificationService.updateBadge(req.params.id, input);
       sendJsonSuccess(res, badge);
     } catch (e) {
-      throw badRequest(e instanceof Error ? e.message : 'Failed to update badge');
+      throw mapAdminCrudError(e, 'Badge', 'update');
     }
   };
 
@@ -118,7 +140,7 @@ export class AdminController {
       const deleted = await adminGamificationService.deleteBadge(req.params.id);
       sendJsonSuccess(res, { id: deleted.id });
     } catch (e) {
-      throw notFound(e instanceof Error ? e.message : 'Badge not found');
+      throw mapAdminCrudError(e, 'Badge', 'delete');
     }
   };
 
@@ -139,7 +161,7 @@ export class AdminController {
       const level = await adminGamificationService.createLevel(input);
       sendJsonSuccess(res, level, { status: 201 });
     } catch (e) {
-      throw badRequest(e instanceof Error ? e.message : 'Failed to create level');
+      throw mapAdminCrudError(e, 'Level', 'create');
     }
   };
 
@@ -149,7 +171,7 @@ export class AdminController {
       const level = await adminGamificationService.updateLevel(req.params.id, input);
       sendJsonSuccess(res, level);
     } catch (e) {
-      throw badRequest(e instanceof Error ? e.message : 'Failed to update level');
+      throw mapAdminCrudError(e, 'Level', 'update');
     }
   };
 
@@ -158,7 +180,7 @@ export class AdminController {
       const deleted = await adminGamificationService.deleteLevel(req.params.id);
       sendJsonSuccess(res, { id: deleted.id });
     } catch (e) {
-      throw notFound(e instanceof Error ? e.message : 'Level not found');
+      throw mapAdminCrudError(e, 'Level', 'delete');
     }
   };
 
@@ -166,6 +188,8 @@ export class AdminController {
   recomputeUser = async (req: Request, res: Response): Promise<void> => {
     const { userId } = req.params;
     if (!userId) throw validationError('Missing userId');
+    const exists = await prisma.user.findUnique({ where: { id: userId }, select: { id: true } });
+    if (!exists) throw notFound('User not found');
     const snapshot = await gamification.recompute(userId);
     sendJsonSuccess(res, snapshot);
   };

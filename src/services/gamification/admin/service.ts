@@ -3,6 +3,7 @@
  * Validações estruturais ficam nos schemas Zod (ver `./schemas.ts`); aqui validamos
  * regras dependentes de runtime (ex.: `metricKey` precisa existir no registry).
  */
+import { badRequest } from '../../../lib/httpErrors';
 import { prisma } from '../../../lib/prisma';
 import { listMetricKeys, listMetricDescriptors, MetricCache } from '../metrics/index';
 import { parseCriteria } from '../criteria/schema';
@@ -24,7 +25,7 @@ export class AdminGamificationService {
 
   private assertMetricKey(metricKey: string): void {
     if (!this.knownMetricKeys().has(metricKey)) {
-      throw new Error(`Unknown metricKey "${metricKey}"`);
+      throw badRequest(`Unknown metricKey "${metricKey}"`);
     }
   }
 
@@ -36,10 +37,18 @@ export class AdminGamificationService {
       if ('all' in n) n.all.forEach(walk);
       else if ('any' in n) n.any.forEach(walk);
       else if ('metric' in n && !known.has(n.metric)) {
-        throw new Error(`Unknown metricKey "${n.metric}" in criteria`);
+        throw badRequest(`Unknown metricKey "${n.metric}" in criteria`);
       }
     };
     walk(node);
+  }
+
+  /** True when every metric referenced in the tree is registered (non-throwing counterpart of `assertCriteriaMetrics`). */
+  private criteriaMetricsAreKnown(node: CriteriaNode, known: Set<string>): boolean {
+    if ('all' in node) return node.all.every((n) => this.criteriaMetricsAreKnown(n, known));
+    if ('any' in node) return node.any.every((n) => this.criteriaMetricsAreKnown(n, known));
+    if ('metric' in node) return known.has(node.metric);
+    return true;
   }
 
   // ─── Métricas (introspecção) ────────────────────────────────────────────────
@@ -143,7 +152,10 @@ export class AdminGamificationService {
 
     const criteria =
       parseCriteria(mission.criteria) ?? defaultCriteriaFor(mission.metricKey, mission.target, metricParams);
-    const { ok, observed } = await evaluateCriteria(criteria, cache);
+    // Unregistered metrics (legacy/removed) make the mission inert, like in `missionEngine`.
+    const { ok, observed } = this.criteriaMetricsAreKnown(criteria, knownMetricKeys)
+      ? await evaluateCriteria(criteria, cache)
+      : { ok: false, observed: {} as Record<string, number> };
 
     return {
       missionId,

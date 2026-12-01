@@ -43,6 +43,7 @@ export type DomainEventType =
   | 'experience.share.added'
   | 'experience.comment.added'
   | 'experience.comment.removed'
+  | 'qr.scan.added'
   | 'manual_recompute';
 
 export interface DomainEventPayload {
@@ -52,10 +53,19 @@ export interface DomainEventPayload {
   categoryIds?: number[];
   /** ID do comentário criado/removido (necessário para evento comment.*). */
   commentId?: string;
+  /**
+   * IDs de comentários (post ou experiência) removidos cujo XP deve ser estornado
+   * (comentário deletado + respostas do mesmo autor removidas em cascata).
+   */
+  revokedCommentIds?: string[];
   /** ID da experiência (Agenda). */
   experienceId?: string;
   /** ID do comentário de experiência. */
   experienceCommentId?: string;
+  /** ID do registro QrCodeScan (necessário para evento qr.scan.added). */
+  qrScanId?: string;
+  /** ID do QrCode (auditoria / métricas). */
+  qrCodeId?: string;
   /** Hint para o ledger sobre quem disparou (auditoria). */
   source?: string;
 }
@@ -70,7 +80,12 @@ export interface NotifyResult {
   level: LevelView | null;
   levelProgress: LevelProgressView | null;
   rewards: RewardView[];
+  /** Definido em eventos `read`: `true` quando o registro em `read_posts` foi criado nesta transação. */
+  readCreated?: boolean;
 }
+
+/** Snapshot read-only (GET /user/me): mesmo formato do `NotifyResult`, sem `rewards`. */
+export type UserSummary = Omit<NotifyResult, 'rewards' | 'readCreated'>;
 
 export interface GamificationUser {
   id: string;

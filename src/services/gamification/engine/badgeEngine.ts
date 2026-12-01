@@ -82,6 +82,30 @@ export async function evaluateBadges(args: {
   return { views, rewards };
 }
 
+/** View read-only (sem concessão): `earned` reflete apenas `user_badges` já persistidos. */
+export async function viewBadgesForUser(args: {
+  tx: Tx;
+  userId: string;
+  badges: Badge[];
+  cache: MetricCache;
+  knownMetricKeys: Set<string>;
+}): Promise<BadgeView[]> {
+  const { tx, userId, badges, cache, knownMetricKeys } = args;
+  const userBadges = await tx.userBadge.findMany({ where: { userId } });
+  const map = new Map(userBadges.map((ub) => [ub.badgeId, ub]));
+
+  const views: BadgeView[] = [];
+  for (const badge of badges) {
+    let progress: number | null = null;
+    const metricParams = (badge.metricParams ?? null) as Record<string, unknown> | null;
+    if (badge.metricKey && knownMetricKeys.has(badge.metricKey)) {
+      progress = await cache.get(badge.metricKey, metricParams);
+    }
+    views.push(toView(badge, map.get(badge.id), progress));
+  }
+  return views;
+}
+
 function toView(badge: Badge, ub: UserBadge | undefined, progress: number | null): BadgeView {
   return {
     id: badge.id,

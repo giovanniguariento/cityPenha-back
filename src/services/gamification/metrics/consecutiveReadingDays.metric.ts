@@ -33,6 +33,24 @@ export function computeCurrentStreak(days: string[], todayYmd = brazilTodayYyyyM
   return streak;
 }
 
+export interface StreakStatus {
+  currentStreak: number;
+  readToday: boolean;
+  /** Não leu hoje, mas leu ontem: a sequência segue viva pela tolerância de 1 dia. */
+  graceActive: boolean;
+}
+
+/** Status canônico da sequência (mesma regra de `consecutive_reading_days`). */
+export function computeStreakStatus(days: string[], todayYmd = brazilTodayYyyyMmDd()): StreakStatus {
+  const set = new Set(days);
+  const readToday = set.has(todayYmd);
+  return {
+    currentStreak: computeCurrentStreak(days, todayYmd),
+    readToday,
+    graceActive: !readToday && set.has(shiftYyyyMmDd(todayYmd, -1)),
+  };
+}
+
 export const consecutiveReadingDaysMetric: MetricDescriptor = {
   key: 'consecutive_reading_days',
   description:

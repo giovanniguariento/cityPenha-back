@@ -2,6 +2,9 @@
  * Calcula o nível atual e o progresso para o próximo, e — se houver subida líquida —
  * concede `rewardCoins`/`rewardXp` por level cruzado, registrando no ledger
  * (idempotente: uma source `LEVEL_UP:N` só pode existir uma vez por usuário/level).
+ *
+ * Níveis são permanentes: o nível efetivo é `max(user.highestLevelNumber, nível elegível)`,
+ * então perder XP ou uma missão reversível nunca rebaixa o usuário.
  */
 import type { Level } from '../../../generated/prisma/client';
 import type { Tx, LevelView, LevelProgressView, RewardView } from '../types';
@@ -40,12 +43,28 @@ function pickCurrentLevel(
   return current;
 }
 
+/**
+ * Maior level do catálogo com `levelNumber <= highWater` (o catálogo pode ter buracos ou
+ * ter perdido o level exato registrado no high-water mark).
+ */
+function levelAtOrBelow(levels: Level[], highWater: number, fallback: Level): Level {
+  let match = fallback;
+  for (const level of levels) {
+    if (level.levelNumber <= highWater && level.levelNumber > match.levelNumber) {
+      match = level;
+    }
+  }
+  return match;
+}
+
 export async function evaluateLevel(args: {
   tx: Tx;
   userId: string;
   levels: Level[];
+  /** Sem escrita: não paga LEVEL_UP nem persiste o high-water mark (ex.: GET /user/me). */
+  readOnly?: boolean;
 }): Promise<LevelEvaluationResult> {
-  const { tx, userId, levels } = args;
+  const { tx, userId, levels, readOnly = false } = args;
 
   if (levels.length === 0) {
     return { level: null, progress: null, rewards: [] };
@@ -59,36 +78,48 @@ export async function evaluateLevel(args: {
     return { level: null, progress: null, rewards: [] };
   }
 
-  const current = pickCurrentLevel(levels, user.xp, completedMissionsCount);
-  if (!current) {
+  const eligible = pickCurrentLevel(levels, user.xp, completedMissionsCount);
+  if (!eligible) {
     return { level: null, progress: null, rewards: [] };
   }
 
-  // Concede recompensa para cada level cruzado (idempotente via ledger).
+  const storedHighest = user.highestLevelNumber ?? 0;
+  const current = levelAtOrBelow(levels, Math.max(storedHighest, eligible.levelNumber), eligible);
+
   const rewards: RewardView[] = [];
-  const candidates = levels.filter(
-    (l) => l.levelNumber <= current.levelNumber && (l.rewardCoins > 0 || l.rewardXp > 0)
-  );
-  if (candidates.length > 0) {
-    const sources = candidates.map((l) => `LEVEL_UP:${l.levelNumber}`);
-    const alreadyPaid = await tx.rewardLedger.findMany({
-      where: { userId, source: { in: sources } },
-      select: { source: true },
-    });
-    const paidSet = new Set(alreadyPaid.map((r) => r.source));
-    for (const level of candidates) {
-      const src = `LEVEL_UP:${level.levelNumber}`;
-      if (paidSet.has(src)) continue;
-      const reward = await applyReward({
-        tx,
-        userId,
-        source: src,
-        reason: 'granted',
-        coinsDelta: level.rewardCoins,
-        xpDelta: level.rewardXp,
-        meta: { levelTitle: level.title ?? null },
+  if (!readOnly) {
+    // Concede recompensa para cada level alcançado (idempotente via ledger).
+    const candidates = levels.filter(
+      (l) => l.levelNumber <= current.levelNumber && (l.rewardCoins > 0 || l.rewardXp > 0)
+    );
+    if (candidates.length > 0) {
+      const sources = candidates.map((l) => `LEVEL_UP:${l.levelNumber}`);
+      const alreadyPaid = await tx.rewardLedger.findMany({
+        where: { userId, source: { in: sources } },
+        select: { source: true },
       });
-      if (reward) rewards.push(reward);
+      const paidSet = new Set(alreadyPaid.map((r) => r.source));
+      for (const level of candidates) {
+        const src = `LEVEL_UP:${level.levelNumber}`;
+        if (paidSet.has(src)) continue;
+        const reward = await applyReward({
+          tx,
+          userId,
+          source: src,
+          reason: 'granted',
+          coinsDelta: level.rewardCoins,
+          xpDelta: level.rewardXp,
+          meta: { levelTitle: level.title ?? null },
+        });
+        if (reward) rewards.push(reward);
+      }
+    }
+
+    if (current.levelNumber > storedHighest) {
+      await tx.user.update({
+        where: { id: userId },
+        data: { highestLevelNumber: current.levelNumber },
+      });
     }
   }
 

@@ -16,6 +16,7 @@ import {
   verifyWordpressPostExists,
 } from '../helpers/post.helper';
 import { brazilTodayYyyyMmDd } from '../lib/brTime';
+import { computeStreakStatus } from '../services/gamification/metrics/consecutiveReadingDays.metric';
 import { sendJsonSuccess } from '../lib/apiResponse';
 import { toPublicUser } from '../helpers/userResponse.helper';
 import {
@@ -378,7 +379,10 @@ export class UserController {
     sendJsonSuccess(res, badges);
   };
 
-  /** GET /user/me/frequency — retorna dias em que leu notícia + data de hoje (YYYY-MM-DD). */
+  /**
+   * GET /user/me/frequency — dias em que leu notícia, data de hoje (YYYY-MM-DD, calendário BR)
+   * e o status canônico da sequência (`currentStreak`, `readToday`, `graceActive`).
+   */
   public getFrequency = async (req: Request, res: Response): Promise<void> => {
     const user = req.appUser;
     if (!user) {
@@ -389,7 +393,7 @@ export class UserController {
     const daysWithReads = await gamification.getDaysWithReads(id);
     const today = brazilTodayYyyyMmDd();
 
-    sendJsonSuccess(res, { daysWithReads, today });
+    sendJsonSuccess(res, { daysWithReads, today, ...computeStreakStatus(daysWithReads, today) });
   };
 
   public recordRead = async (req: Request, res: Response): Promise<void> => {
@@ -452,9 +456,10 @@ export class UserController {
 
     const snapshot = await gamification.notify('read', { userId, wordpressPostId });
     const viewsCount = await postViewService.getViewsCount(wordpressPostId);
+    const alreadyRead = !snapshot.readCreated;
 
     sendJsonSuccess(res, {
-      alreadyRead: false,
+      alreadyRead,
       viewed: true,
       wordpressPostId,
       viewsCount,
@@ -464,7 +469,7 @@ export class UserController {
       missions: snapshot.missions,
       badges: snapshot.badges,
       level: snapshot.level,
-      rewards: snapshot.rewards,
+      rewards: alreadyRead ? [] : snapshot.rewards,
     });
   };
 
