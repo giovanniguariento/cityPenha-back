@@ -11,6 +11,7 @@ import adminRoutes from './routes/admin.routes';
 import commentRoutes from './routes/comment.routes';
 import experienceRoutes from './routes/experience.routes';
 import experienceCommentRoutes from './routes/experienceComment.routes';
+import qrCodeRoutes from './routes/qrCode.routes';
 import ogRoutes from './routes/og.routes';
 import sitemapRoutes from './routes/sitemap.routes';
 import { notFoundHandler } from './middleware/notFound';
@@ -69,6 +70,7 @@ app.use('/admin', adminRoutes);
 app.use('/comment', commentRoutes);
 app.use('/experiences', experienceRoutes);
 app.use('/experience-comments', experienceCommentRoutes);
+app.use('/qr-codes', qrCodeRoutes);
 app.use('/og-image', ogRoutes);
 app.use('/sitemap', sitemapRoutes);
 

@@ -14,6 +14,9 @@ import { totalCommentsMetric } from './totalComments.metric';
 import { totalExperienceLikesMetric } from './totalExperienceLikes.metric';
 import { totalExperienceSharesMetric } from './totalExperienceShares.metric';
 import { totalExperienceCommentsMetric } from './totalExperienceComments.metric';
+import { totalQrScansMetric } from './totalQrScans.metric';
+import { distinctQrEventsMetric } from './distinctQrEvents.metric';
+import { qrScanDaysInEventMetric } from './qrScanDaysInEvent.metric';
 
 let registered = false;
 
@@ -32,6 +35,9 @@ export function registerBuiltInMetrics(): void {
   registerMetric(totalExperienceLikesMetric);
   registerMetric(totalExperienceSharesMetric);
   registerMetric(totalExperienceCommentsMetric);
+  registerMetric(totalQrScansMetric);
+  registerMetric(distinctQrEventsMetric);
+  registerMetric(qrScanDaysInEventMetric);
   registered = true;
 }
 

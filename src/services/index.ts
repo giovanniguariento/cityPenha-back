@@ -16,3 +16,4 @@ export { postViewService } from './postView.service';
 export { commentService } from './comment.service';
 export { experienceService } from './experience.service';
 export { experienceCommentService } from './experienceComment.service';
+export { qrCodeService } from './qrCode.service';

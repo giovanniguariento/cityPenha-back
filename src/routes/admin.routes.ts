@@ -5,12 +5,14 @@
  */
 import { Router } from 'express';
 import { AdminController } from '../controllers/admin.controller';
+import { AdminQrCodeController } from '../controllers/adminQrCode.controller';
 import { requireAuth } from '../middleware/auth';
 import { requireAdmin } from '../middleware/adminAuth';
 import { asyncHandler } from '../middleware/asyncHandler';
 
 const router = Router();
 const c = new AdminController();
+const qr = new AdminQrCodeController();
 
 router.use(requireAuth, requireAdmin);
 
@@ -54,5 +56,12 @@ router.patch(
 
 // Auditoria do reward ledger (analytics / suporte)
 router.get('/users/:userId/ledger', asyncHandler(c.getUserLedger));
+
+// QR Codes de check-in (eventos)
+router.get('/qr-codes', asyncHandler(qr.list));
+router.post('/qr-codes', asyncHandler(qr.create));
+router.get('/qr-codes/:id', asyncHandler(qr.get));
+router.patch('/qr-codes/:id', asyncHandler(qr.update));
+router.delete('/qr-codes/:id', asyncHandler(qr.revoke));
 
 export default router;
