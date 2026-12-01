@@ -5,6 +5,8 @@
  * - Optional hostname allowlist via EXTERNAL_FETCH_ALLOWED_HOSTS (CSV)
  */
 
+import { isIP } from 'node:net';
+
 const BLOCKED_HOSTNAMES = new Set([
   'localhost',
   'localhost.localdomain',
@@ -54,17 +56,52 @@ function isPrivateOrReservedIpv4(hostname: string): boolean {
   return ranges.some(([start, end]) => n >= start && n <= end);
 }
 
+function hexPairToIpv4(hi: string, lo: string): string {
+  const high = parseInt(hi, 16);
+  const low = parseInt(lo, 16);
+  return `${high >> 8}.${high & 0xff}.${low >> 8}.${low & 0xff}`;
+}
+
+/**
+ * Only call with an actual IPv6 literal (see `isIpv6Literal`) — never with a regular
+ * domain name, otherwise labels like `fcbarcelona.com` would match the prefix checks.
+ */
 function isBlockedIpv6(hostname: string): boolean {
   const h = hostname.toLowerCase().replace(/^\[|\]$/g, '');
   if (h === '::1' || h === '::') return true;
-  // Unique local fc00::/7, link-local fe80::/10
-  if (h.startsWith('fc') || h.startsWith('fd') || h.startsWith('fe8') || h.startsWith('fe9') || h.startsWith('fea') || h.startsWith('feb')) {
-    return true;
+
+  // Unique local fc00::/7 and link-local fe80::/10 (compare the first 16-bit group).
+  const firstGroup = h.split(':')[0] ?? '';
+  if (firstGroup) {
+    const first = parseInt(firstGroup, 16);
+    if (!Number.isNaN(first)) {
+      if ((first & 0xfe00) === 0xfc00) return true;
+      if ((first & 0xffc0) === 0xfe80) return true;
+    }
   }
-  // IPv4-mapped
-  const mapped = h.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/i);
-  if (mapped?.[1] && isPrivateOrReservedIpv4(mapped[1])) return true;
+
+  // IPv4-mapped, dotted-quad form: ::ffff:127.0.0.1
+  const dotted = h.match(/^[0:]*:ffff:(\d+\.\d+\.\d+\.\d+)$/);
+  if (dotted?.[1] && isPrivateOrReservedIpv4(dotted[1])) return true;
+
+  // IPv4-mapped, hex form as normalized by WHATWG URL: ::ffff:7f00:1
+  const mappedHex = h.match(/^[0:]*:ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (mappedHex?.[1] && mappedHex[2]) {
+    if (isPrivateOrReservedIpv4(hexPairToIpv4(mappedHex[1], mappedHex[2]))) return true;
+  }
+
+  // Deprecated IPv4-compatible form (::7f00:1) also embeds an IPv4 address.
+  const compat = h.match(/^::([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (compat?.[1] && compat[2]) {
+    if (isPrivateOrReservedIpv4(hexPairToIpv4(compat[1], compat[2]))) return true;
+  }
+
   return false;
+}
+
+function isIpv6Literal(hostname: string): boolean {
+  const bare = hostname.replace(/^\[|\]$/g, '');
+  return bare.includes(':') && isIP(bare) === 6;
 }
 
 export class UnsafeUrlError extends Error {
@@ -94,7 +131,7 @@ export function assertSafeExternalUrl(rawUrl: string): URL {
     throw new UnsafeUrlError('Only https URLs are allowed in production');
   }
 
-  const hostname = url.hostname.toLowerCase();
+  const hostname = url.hostname.toLowerCase().replace(/\.+$/, '');
   if (!hostname || BLOCKED_HOSTNAMES.has(hostname)) {
     throw new UnsafeUrlError('Hostname is not allowed');
   }
@@ -103,7 +140,7 @@ export function assertSafeExternalUrl(rawUrl: string): URL {
     throw new UnsafeUrlError('Hostname is not allowed');
   }
 
-  if (isPrivateOrReservedIpv4(hostname) || isBlockedIpv6(hostname)) {
+  if (isPrivateOrReservedIpv4(hostname) || (isIpv6Literal(hostname) && isBlockedIpv6(hostname))) {
     throw new UnsafeUrlError('Private or reserved IP addresses are not allowed');
   }
 

@@ -2,6 +2,7 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
 const ALGORITHM = 'aes-256-gcm';
 const IV_BYTES = 12;
+const AUTH_TAG_BYTES = 16;
 
 function resolveEncryptionKey(): Buffer {
   const raw = process.env.WORDPRESS_CREDENTIALS_ENCRYPTION_KEY?.trim();
@@ -33,7 +34,7 @@ export function generateWordpressPassword(): string {
 export function encryptWordpressPassword(plain: string): string {
   const key = resolveEncryptionKey();
   const iv = randomBytes(IV_BYTES);
-  const cipher = createCipheriv(ALGORITHM, key, iv);
+  const cipher = createCipheriv(ALGORITHM, key, iv, { authTagLength: AUTH_TAG_BYTES });
   const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()]);
   const authTag = cipher.getAuthTag();
   return [iv.toString('base64'), authTag.toString('base64'), encrypted.toString('base64')].join(':');
@@ -51,7 +52,15 @@ export function decryptWordpressPassword(enc: string): string {
   const authTag = Buffer.from(authTagB64, 'base64');
   const ciphertext = Buffer.from(ciphertextB64, 'base64');
 
-  const decipher = createDecipheriv(ALGORITHM, key, iv);
+  if (iv.length !== IV_BYTES) {
+    throw new Error('Invalid encrypted WordPress password IV length');
+  }
+  // Pin the GCM tag to the full 16 bytes: Node otherwise accepts truncated tags (4/8/12) as valid MACs.
+  if (authTag.length !== AUTH_TAG_BYTES) {
+    throw new Error('Invalid encrypted WordPress password auth tag length');
+  }
+
+  const decipher = createDecipheriv(ALGORITHM, key, iv, { authTagLength: AUTH_TAG_BYTES });
   decipher.setAuthTag(authTag);
   const decrypted = Buffer.concat([decipher.update(ciphertext), decipher.final()]);
   return decrypted.toString('utf8');

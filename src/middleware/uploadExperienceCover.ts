@@ -1,6 +1,7 @@
 import multer from 'multer';
 import type { Request, Response, NextFunction } from 'express';
 import { validationError } from '../lib/httpErrors';
+import { assertUploadContent, IMAGE_UPLOAD_TYPES } from '../helpers/uploadContent.helper';
 import { shortThumbnailMaxBytes } from './uploadShortVideo';
 
 const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -20,11 +21,23 @@ const singleUpload = multer({
   },
 }).single('cover');
 
-/** Multipart cover image for experience create/update (`cover` field). */
+async function verifyCover(file: Express.Multer.File | undefined): Promise<void> {
+  if (!file?.buffer?.length) return;
+  await assertUploadContent(
+    file,
+    IMAGE_UPLOAD_TYPES,
+    'Cover content is not a valid JPEG, PNG or WebP image'
+  );
+}
+
+/**
+ * Multipart cover image for experience create/update (`cover` field). The bytes are
+ * sniffed/decoded; the declared MIME is not trusted.
+ */
 export function uploadExperienceCover(req: Request, res: Response, next: NextFunction): void {
   singleUpload(req, res, (err: unknown) => {
     if (!err) {
-      next();
+      verifyCover(req.file).then(() => next(), next);
       return;
     }
     if (err instanceof multer.MulterError) {

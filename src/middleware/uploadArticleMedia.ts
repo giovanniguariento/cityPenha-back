@@ -1,6 +1,7 @@
 import multer from 'multer';
 import type { Request, Response, NextFunction } from 'express';
 import { validationError } from '../lib/httpErrors';
+import { assertUploadContent, MEDIA_UPLOAD_TYPES } from '../helpers/uploadContent.helper';
 import { shortThumbnailMaxBytes, shortVideoMaxBytes } from './uploadShortVideo';
 
 const ALLOWED_IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -21,6 +22,23 @@ const singleUpload = multer({
   },
 }).single('file');
 
+function imageTooLarge(): Error {
+  return validationError(`Image exceeds the maximum size of ${shortThumbnailMaxBytes} bytes`);
+}
+
+/** Sniffs the bytes and re-applies the image ceiling to the *verified* type. */
+async function verifyArticleMedia(file: Express.Multer.File | undefined): Promise<void> {
+  if (!file?.buffer?.length) return;
+  const verified = await assertUploadContent(
+    file,
+    MEDIA_UPLOAD_TYPES,
+    'File content is not a valid JPEG, PNG, WebP, MP4, WebM or QuickTime file'
+  );
+  if (verified.kind === 'image' && file.size > shortThumbnailMaxBytes) {
+    throw imageTooLarge();
+  }
+}
+
 /**
  * Multipart for POST /post/media — single `file` (image or video) in memory.
  */
@@ -29,14 +47,10 @@ export function uploadArticleMedia(req: Request, res: Response, next: NextFuncti
     if (!err) {
       const file = req.file;
       if (file && ALLOWED_IMAGE_MIME.has(file.mimetype) && file.size > shortThumbnailMaxBytes) {
-        next(
-          validationError(
-            `Image exceeds the maximum size of ${shortThumbnailMaxBytes} bytes`
-          )
-        );
+        next(imageTooLarge());
         return;
       }
-      next();
+      verifyArticleMedia(file).then(() => next(), next);
       return;
     }
     if (err instanceof multer.MulterError) {

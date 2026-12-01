@@ -13,6 +13,7 @@ import {
   sanitizePostDescriptionHtml,
 } from '../helpers/sanitizePostDescription.helper';
 import { wrapHtmlAsGutenbergBlocks } from '../helpers/gutenbergBlocks.helper';
+import { buildSafeUploadFilename, requireVerifiedUpload } from '../helpers/uploadContent.helper';
 import {
   escapeHtmlAttr,
   resolveShortPostWordpressAuth,
@@ -20,6 +21,7 @@ import {
 } from '../helpers/shortPost.helper';
 import type { PostDetailResponse } from '../types';
 import { sendJsonSuccess } from '../lib/apiResponse';
+import { setFeedCacheHeaders } from '../helpers/feedCache.helper';
 import {
   badGateway,
   badRequest,
@@ -116,37 +118,21 @@ export class PostController {
 
     const { auth: wpAuth, isAuthorAuth } = resolvedAuth;
     const authorId = user.wordpressId;
-    const isImage = file.mimetype.startsWith('image/');
-    const ext =
-      file.mimetype === 'image/png'
-        ? 'png'
-        : file.mimetype === 'image/webp'
-          ? 'webp'
-          : file.mimetype === 'image/jpeg'
-            ? 'jpg'
-            : file.mimetype === 'video/webm'
-              ? 'webm'
-              : file.mimetype === 'video/quicktime'
-                ? 'mov'
-                : isImage
-                  ? 'jpg'
-                  : 'mp4';
-    const filename =
-      file.originalname?.replace(/[^\w.\-]+/g, '_') ||
-      `article-${isImage ? 'image' : 'video'}-${Date.now()}.${ext}`;
+    const verified = requireVerifiedUpload(file);
+    const filename = buildSafeUploadFilename(`article-${verified.kind}`, verified);
 
     try {
       const media = await this.wordpressService.uploadMedia({
         buffer: file.buffer,
         filename,
-        mimeType: file.mimetype,
+        mimeType: verified.mimeType,
         authorId: isAuthorAuth ? undefined : authorId,
         auth: wpAuth,
       });
       sendJsonSuccess(res, {
         id: media.id,
         sourceUrl: media.sourceUrl,
-        mimeType: file.mimetype,
+        mimeType: verified.mimeType,
       });
     } catch (e) {
       this.rethrowCreateError(e, user.id);
@@ -356,9 +342,8 @@ export class PostController {
     const rawTitle = titleFromMeta || titleFromBody || plainDescription || `Postagem de ${userName}`;
     const title = truncate(rawTitle, 80);
 
-    const filename =
-      file.originalname?.replace(/[^\w.\-]+/g, '_') ||
-      `short-${Date.now()}.mp4`;
+    const verifiedVideo = requireVerifiedUpload(file);
+    const verifiedThumb = thumbFile?.buffer?.length ? requireVerifiedUpload(thumbFile) : null;
 
     let mediaId: number | null = null;
     let thumbMediaId: number | null = null;
@@ -366,25 +351,19 @@ export class PostController {
     try {
       const media = await this.wordpressService.uploadMedia({
         buffer: file.buffer,
-        filename,
-        mimeType: file.mimetype,
+        filename: buildSafeUploadFilename('short', verifiedVideo),
+        mimeType: verifiedVideo.mimeType,
         authorId: isAuthorAuth ? undefined : authorId,
         auth: wpAuth,
       });
       mediaId = media.id;
 
       let posterUrl = '';
-      if (thumbFile?.buffer?.length) {
-        const thumbExt =
-          thumbFile.mimetype === 'image/png'
-            ? 'png'
-            : thumbFile.mimetype === 'image/webp'
-              ? 'webp'
-              : 'jpg';
+      if (thumbFile && verifiedThumb) {
         const thumb = await this.wordpressService.uploadMedia({
           buffer: thumbFile.buffer,
-          filename: `short-poster-${Date.now()}.${thumbExt}`,
-          mimeType: thumbFile.mimetype,
+          filename: buildSafeUploadFilename('short-poster', verifiedThumb),
+          mimeType: verifiedThumb.mimeType,
           authorId: isAuthorAuth ? undefined : authorId,
           auth: wpAuth,
         });
@@ -512,20 +491,16 @@ export class PostController {
       'Article post content received'
     );
 
+    const verifiedThumb = thumbFile?.buffer?.length ? requireVerifiedUpload(thumbFile) : null;
+
     let thumbMediaId: number | null = null;
     let postCreated = false;
     try {
-      if (thumbFile?.buffer?.length) {
-        const thumbExt =
-          thumbFile.mimetype === 'image/png'
-            ? 'png'
-            : thumbFile.mimetype === 'image/webp'
-              ? 'webp'
-              : 'jpg';
+      if (thumbFile && verifiedThumb) {
         const thumb = await this.wordpressService.uploadMedia({
           buffer: thumbFile.buffer,
-          filename: `article-cover-${Date.now()}.${thumbExt}`,
-          mimeType: thumbFile.mimetype,
+          filename: buildSafeUploadFilename('article-cover', verifiedThumb),
+          mimeType: verifiedThumb.mimeType,
           authorId: isAuthorAuth ? undefined : authorId,
           auth: wpAuth,
         });
@@ -618,6 +593,7 @@ export class PostController {
       payload = { ...payload, liked, savedFolderIds, viewed: Boolean(readRecord) };
     }
 
+    setFeedCacheHeaders(res, Boolean(userId));
     sendJsonSuccess(res, payload);
   };
 

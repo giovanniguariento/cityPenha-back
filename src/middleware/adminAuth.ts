@@ -22,6 +22,11 @@ function getAdminUids(): Set<string> {
   return cachedUids;
 }
 
+/** Clears the in-memory allowlist cache (used by tests when env changes). */
+export function resetAdminUidCache(): void {
+  cachedUids = null;
+}
+
 export function isAdminUid(uid: string | undefined | null): boolean {
   if (!uid) return false;
   return getAdminUids().has(uid);

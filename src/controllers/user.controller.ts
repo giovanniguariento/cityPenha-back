@@ -87,6 +87,17 @@ export class UserController {
       photoFromClient = '';
     }
 
+    // Bind identity to the verified token BEFORE any WordPress/DB lookup.
+    if (firebaseUid !== auth.uid) {
+      throw forbidden('firebaseUid does not match token');
+    }
+    if (!auth.email) {
+      throw forbidden('token has no email claim');
+    }
+    if (email.toLowerCase() !== auth.email.toLowerCase()) {
+      throw forbidden('email does not match token');
+    }
+
     let photoUrl = photoFromClient;
     let defaultAvatarAttachmentId: number | undefined;
 
@@ -94,13 +105,6 @@ export class UserController {
       const resolved = await resolveSignupProfilePhoto(email);
       photoUrl = resolved.photoUrl;
       defaultAvatarAttachmentId = resolved.defaultAvatarAttachmentId;
-    }
-
-    if (firebaseUid !== auth.uid) {
-      throw forbidden('firebaseUid does not match token');
-    }
-    if (auth.email && email.toLowerCase() !== auth.email.toLowerCase()) {
-      throw forbidden('email does not match token');
     }
 
     const existing = await this.userService.findByFirebaseUid(firebaseUid);

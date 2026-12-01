@@ -1,7 +1,7 @@
 import type { User } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
 import { logger } from '../lib/logger';
-import { badGateway } from '../lib/httpErrors';
+import { badGateway, validationError } from '../lib/httpErrors';
 import { fetchWithTimeout } from '../helpers/fetch.helper';
 import { assertSafeExternalUrl } from '../helpers/safeUrl.helper';
 import { getPublishPressAuthorAvatarAttachmentId } from '../helpers/publishPressAuthors.helper';
@@ -27,9 +27,16 @@ export class UserAvatarService {
   }): Promise<User> {
     const { userId, wordpressId, buffer } = input;
 
-    const previousAttachmentId = await getPublishPressAuthorAvatarAttachmentId(wordpressId);
+    let processed;
+    try {
+      processed = await processAvatarImage(buffer);
+    } catch (err) {
+      // Sharp throws on bytes it cannot decode: that is a bad upload, not a server fault.
+      logger.warn({ err, wordpressId }, 'Avatar image could not be decoded');
+      throw validationError('Avatar content is not a valid JPEG, PNG or WebP image');
+    }
 
-    const processed = await processAvatarImage(buffer);
+    const previousAttachmentId = await getPublishPressAuthorAvatarAttachmentId(wordpressId);
     const filename = buildAvatarFilename(wordpressId, processed.extension);
 
     let media;

@@ -1,6 +1,11 @@
 import multer from 'multer';
 import type { Request, Response, NextFunction } from 'express';
 import { validationError } from '../lib/httpErrors';
+import {
+  assertUploadContent,
+  IMAGE_UPLOAD_TYPES,
+  VIDEO_UPLOAD_TYPES,
+} from '../helpers/uploadContent.helper';
 
 export const shortVideoMaxBytes =
   Number(process.env.SHORT_VIDEO_MAX_BYTES) || 100 * 1024 * 1024;
@@ -52,11 +57,31 @@ const fieldsUpload = multer({
   { name: 'meta', maxCount: 1 },
 ]);
 
+async function verifyShortPostFiles(
+  video: Express.Multer.File | undefined,
+  thumb: Express.Multer.File | undefined
+): Promise<void> {
+  if (video?.buffer?.length) {
+    await assertUploadContent(
+      video,
+      VIDEO_UPLOAD_TYPES,
+      'Video content is not a valid MP4, WebM or QuickTime file'
+    );
+  }
+  if (thumb?.buffer?.length) {
+    await assertUploadContent(
+      thumb,
+      IMAGE_UPLOAD_TYPES,
+      'Thumbnail content is not a valid JPEG, PNG or WebP image'
+    );
+  }
+}
+
 /**
  * Multipart for POST /post/create:
  * - type=video: required `video`, optional `thumbnail`, optional `meta`
  * - type=article: optional `thumbnail` / `meta` (no video)
- * Memory storage only.
+ * Memory storage only. `video` / `thumbnail` bytes are sniffed: the declared MIME is not trusted.
  */
 export function uploadShortVideo(req: Request, res: Response, next: NextFunction): void {
   fieldsUpload(req, res, (err: unknown) => {
@@ -80,7 +105,7 @@ export function uploadShortVideo(req: Request, res: Response, next: NextFunction
         );
         return;
       }
-      next();
+      verifyShortPostFiles(files?.video?.[0], thumb).then(() => next(), next);
       return;
     }
     if (err instanceof multer.MulterError) {

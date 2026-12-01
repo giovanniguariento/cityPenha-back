@@ -1,6 +1,7 @@
 import multer from 'multer';
 import type { Request, Response, NextFunction } from 'express';
 import { validationError } from '../lib/httpErrors';
+import { assertUploadContent, IMAGE_UPLOAD_TYPES } from '../helpers/uploadContent.helper';
 
 const maxBytes = Number(process.env.AVATAR_MAX_UPLOAD_BYTES) || 2 * 1024 * 1024;
 const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -17,15 +18,25 @@ const singleUpload = multer({
   },
 }).single('file');
 
+async function verifyAvatar(file: Express.Multer.File | undefined): Promise<void> {
+  if (!file?.buffer?.length) return;
+  await assertUploadContent(
+    file,
+    IMAGE_UPLOAD_TYPES,
+    'Avatar content is not a valid JPEG, PNG or WebP image'
+  );
+}
+
 /**
  * Wraps multer so upload failures become our standard `VALIDATION_ERROR`
  * responses instead of raw `MulterError`s. Keeps the file in memory only
- * (`multer.memoryStorage`) so nothing is written to the container disk.
+ * (`multer.memoryStorage`) so nothing is written to the container disk, and
+ * sniffs/decodes the bytes so the declared MIME is not trusted.
  */
 export function uploadAvatar(req: Request, res: Response, next: NextFunction): void {
   singleUpload(req, res, (err: unknown) => {
     if (!err) {
-      next();
+      verifyAvatar(req.file).then(() => next(), next);
       return;
     }
     if (err instanceof multer.MulterError) {

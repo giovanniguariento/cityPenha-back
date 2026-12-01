@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { experienceService } from '../services/experience.service';
+import { assertCreateExperienceFields, experienceService } from '../services/experience.service';
 import type {
   CreateExperienceInput,
   ExperienceStatus,
@@ -17,6 +17,7 @@ import {
 } from '../lib/httpErrors';
 import { resolveShortPostWordpressAuth } from '../helpers/shortPost.helper';
 import { parseTagsInput } from '../helpers/experienceFormat.helper';
+import { buildSafeUploadFilename, requireVerifiedUpload } from '../helpers/uploadContent.helper';
 import { isAdminUid } from '../middleware/adminAuth';
 import { logger } from '../lib/logger';
 
@@ -62,19 +63,22 @@ function parseStatus(value: unknown): ExperienceStatus | undefined {
   throw validationError('status must be draft, published or archived');
 }
 
-async function resolveCoverUrl(req: Request): Promise<string | undefined> {
+function coverUrlFromBody(req: Request): string | undefined {
   const body = req.body as Record<string, unknown> | undefined;
-  const coverFromBody =
-    typeof body?.coverUrl === 'string' && body.coverUrl.trim()
-      ? body.coverUrl.trim()
-      : undefined;
+  return typeof body?.coverUrl === 'string' && body.coverUrl.trim()
+    ? body.coverUrl.trim()
+    : undefined;
+}
 
+/** Uploads the multipart cover to WordPress. Callers must validate the body first. */
+async function resolveCoverUrl(req: Request): Promise<string | undefined> {
   const file = req.file;
-  if (!file) return coverFromBody;
+  if (!file) return coverUrlFromBody(req);
 
   const user = req.appUser;
   if (!user) throw unauthorized('Unauthorized');
 
+  const verified = requireVerifiedUpload(file);
   const authResolved = resolveShortPostWordpressAuth(user);
   if (!authResolved) {
     throw badRequest(
@@ -82,14 +86,11 @@ async function resolveCoverUrl(req: Request): Promise<string | undefined> {
     );
   }
 
-  const ext =
-    file.mimetype === 'image/png' ? 'png' : file.mimetype === 'image/webp' ? 'webp' : 'jpg';
-
   try {
     const media = await wordpressService.uploadMedia({
       buffer: file.buffer,
-      filename: `experience-cover-${Date.now()}.${ext}`,
-      mimeType: file.mimetype,
+      filename: buildSafeUploadFilename('experience-cover', verified),
+      mimeType: verified.mimeType,
       auth: authResolved.auth,
     });
     return media.sourceUrl;
@@ -101,8 +102,8 @@ async function resolveCoverUrl(req: Request): Promise<string | undefined> {
 
 function bodyCreateInput(
   body: Record<string, unknown>,
-  coverUrl: string
-): CreateExperienceInput {
+  isAdmin: boolean
+): Omit<CreateExperienceInput, 'coverUrl'> {
   const title = typeof body.title === 'string' ? body.title : '';
   const description = typeof body.description === 'string' ? body.description : '';
   const venue = typeof body.venue === 'string' ? body.venue : '';
@@ -122,15 +123,15 @@ function bodyCreateInput(
   return {
     title,
     description,
-    coverUrl,
     venue,
     address: address ?? null,
     conditionLabel: conditionLabel ?? null,
     startsAt: parseDate(body.startsAt, 'startsAt'),
     endsAt: parseOptionalDate(body.endsAt, 'endsAt') ?? null,
-    xpReward: parseIntField(body.xpReward, 'xpReward') ?? 0,
-    featured: parseBool(body.featured) === true,
-    isAd: parseBool(body.isAd) === true,
+    // Privileged fields: only admins may set them; everyone else gets safe defaults.
+    xpReward: isAdmin ? (parseIntField(body.xpReward, 'xpReward') ?? 0) : 0,
+    featured: isAdmin ? parseBool(body.featured) === true : false,
+    isAd: isAdmin ? parseBool(body.isAd) === true : false,
     tags: body.tags !== undefined ? parseTagsInput(body.tags) : [],
     status: parseStatus(body.status) ?? 'published',
   };
@@ -190,11 +191,20 @@ export class ExperienceController {
     const user = req.appUser;
     if (!user) throw unauthorized('Unauthorized');
 
+    if (!req.file && !coverUrlFromBody(req)) {
+      throw validationError('cover file or coverUrl is required');
+    }
+
+    // Validate the whole body BEFORE the cover upload so a rejected request never
+    // leaves an orphan attachment in the WordPress Media Library.
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const input = bodyCreateInput(body, isAdminUid(req.firebaseAuth?.uid));
+    assertCreateExperienceFields(input);
+
     const coverUrl = await resolveCoverUrl(req);
     if (!coverUrl) throw validationError('cover file or coverUrl is required');
 
-    const body = (req.body ?? {}) as Record<string, unknown>;
-    const created = await experienceService.create(user.id, bodyCreateInput(body, coverUrl));
+    const created = await experienceService.create(user.id, { ...input, coverUrl });
     sendJsonSuccess(res, created, { status: 201 });
   };
 
@@ -204,14 +214,15 @@ export class ExperienceController {
     const { id } = req.params;
     if (!id) throw validationError('Missing id');
 
-    const coverUrl = await resolveCoverUrl(req);
+    const isAdmin = isAdminUid(req.firebaseAuth?.uid);
+    // Authorize BEFORE any side effect: the cover upload hits WordPress with admin credentials.
+    await experienceService.assertCanEdit(user.id, id, { isAdmin });
+
     const body = (req.body ?? {}) as Record<string, unknown>;
     const input: UpdateExperienceInput = {};
 
     if (typeof body.title === 'string') input.title = body.title;
     if (typeof body.description === 'string') input.description = body.description;
-    if (coverUrl) input.coverUrl = coverUrl;
-    else if (typeof body.coverUrl === 'string') input.coverUrl = body.coverUrl;
     if (typeof body.venue === 'string') input.venue = body.venue;
     if (body.address !== undefined) {
       input.address = typeof body.address === 'string' ? body.address : null;
@@ -222,15 +233,21 @@ export class ExperienceController {
     }
     if (body.startsAt !== undefined) input.startsAt = parseDate(body.startsAt, 'startsAt');
     if (body.endsAt !== undefined) input.endsAt = parseOptionalDate(body.endsAt, 'endsAt') ?? null;
-    if (body.xpReward !== undefined) input.xpReward = parseIntField(body.xpReward, 'xpReward');
-    if (body.featured !== undefined) input.featured = parseBool(body.featured);
-    if (body.isAd !== undefined) input.isAd = parseBool(body.isAd);
+    // Privileged fields: non-admins cannot modify them (silently stripped).
+    if (isAdmin) {
+      if (body.xpReward !== undefined) input.xpReward = parseIntField(body.xpReward, 'xpReward');
+      if (body.featured !== undefined) input.featured = parseBool(body.featured);
+      if (body.isAd !== undefined) input.isAd = parseBool(body.isAd);
+    }
     if (body.tags !== undefined) input.tags = parseTagsInput(body.tags);
     if (body.status !== undefined) input.status = parseStatus(body.status);
 
-    const updated = await experienceService.update(user.id, id, input, {
-      isAdmin: isAdminUid(req.firebaseAuth?.uid),
-    });
+    // Upload last: every body field above has already been parsed/validated.
+    const coverUrl = await resolveCoverUrl(req);
+    if (coverUrl) input.coverUrl = coverUrl;
+    else if (typeof body.coverUrl === 'string') input.coverUrl = body.coverUrl;
+
+    const updated = await experienceService.update(user.id, id, input, { isAdmin });
     sendJsonSuccess(res, updated);
   };
 

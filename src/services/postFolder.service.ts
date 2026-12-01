@@ -8,6 +8,15 @@ export const SYSTEM_FOLDER_KEY_DEFAULT_SAVED = 'default_saved' as const;
 export const SYSTEM_FOLDER_NAME_LIKES = 'curtidas';
 export const SYSTEM_FOLDER_NAME_SAVED = 'Salvos';
 
+function isPrismaUniqueViolation(err: unknown): boolean {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    'code' in err &&
+    (err as { code?: string }).code === 'P2002'
+  );
+}
+
 export class PostFolderService {
   /**
    * Garante que o usuário possui as pastas fixas `curtidas` e `Salvos`.
@@ -23,22 +32,30 @@ export class PostFolderService {
     );
 
     if (!keys.has(SYSTEM_FOLDER_KEY_LIKES)) {
-      await prisma.postFolder.create({
-        data: {
-          userId,
-          name: SYSTEM_FOLDER_NAME_LIKES,
-          internalKey: SYSTEM_FOLDER_KEY_LIKES,
-        },
-      });
+      try {
+        await prisma.postFolder.create({
+          data: {
+            userId,
+            name: SYSTEM_FOLDER_NAME_LIKES,
+            internalKey: SYSTEM_FOLDER_KEY_LIKES,
+          },
+        });
+      } catch (err) {
+        if (!isPrismaUniqueViolation(err)) throw err;
+      }
     }
     if (!keys.has(SYSTEM_FOLDER_KEY_DEFAULT_SAVED)) {
-      await prisma.postFolder.create({
-        data: {
-          userId,
-          name: SYSTEM_FOLDER_NAME_SAVED,
-          internalKey: SYSTEM_FOLDER_KEY_DEFAULT_SAVED,
-        },
-      });
+      try {
+        await prisma.postFolder.create({
+          data: {
+            userId,
+            name: SYSTEM_FOLDER_NAME_SAVED,
+            internalKey: SYSTEM_FOLDER_KEY_DEFAULT_SAVED,
+          },
+        });
+      } catch (err) {
+        if (!isPrismaUniqueViolation(err)) throw err;
+      }
     }
   }
 

@@ -112,6 +112,18 @@ export interface CreateExperienceInput {
   status?: ExperienceStatus;
 }
 
+/**
+ * Required text fields of a new experience (everything except the cover). Exported so the
+ * controller can reject an invalid body *before* uploading the cover to WordPress.
+ */
+export function assertCreateExperienceFields(
+  input: Pick<CreateExperienceInput, 'title' | 'description' | 'venue'>
+): void {
+  if (!input.title.trim()) throw validationError('title is required');
+  if (!input.description.trim()) throw validationError('description is required');
+  if (!input.venue.trim()) throw validationError('venue is required');
+}
+
 export interface UpdateExperienceInput {
   title?: string;
   description?: string;
@@ -257,11 +269,9 @@ export class ExperienceService {
   }
 
   async create(userId: string, input: CreateExperienceInput): Promise<ExperienceMineView> {
-    const title = input.title.trim();
-    if (!title) throw validationError('title is required');
-    if (!input.description.trim()) throw validationError('description is required');
+    assertCreateExperienceFields(input);
     if (!input.coverUrl.trim()) throw validationError('coverUrl is required');
-    if (!input.venue.trim()) throw validationError('venue is required');
+    const title = input.title.trim();
 
     const slug = await uniqueSlug(slugifyExperienceTitle(title));
     const tags = parseTagsInput(input.tags ?? []);
@@ -296,6 +306,25 @@ export class ExperienceService {
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
+  }
+
+  /**
+   * Throws 404 when the experience does not exist and 403 when the requester is neither the
+   * owner nor an admin. Call before any side effect (e.g. WordPress media upload).
+   */
+  async assertCanEdit(
+    userId: string,
+    id: string,
+    opts: { isAdmin?: boolean } = {}
+  ): Promise<void> {
+    const existing = await prisma.experience.findUnique({
+      where: { id },
+      select: { createdByUserId: true },
+    });
+    if (!existing) throw notFound('Experience not found');
+    if (!opts.isAdmin && existing.createdByUserId !== userId) {
+      throw forbidden('You can only edit your own experiences');
+    }
   }
 
   async update(

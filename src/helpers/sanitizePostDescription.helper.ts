@@ -61,12 +61,25 @@ const EMBED_HOSTS = new Set([
   'player.vimeo.com',
 ]);
 
+/**
+ * Site-relative path only: starts with a single "/" and cannot be re-interpreted by a
+ * browser as an off-site URL (`//host`, `/\host`, or tabs/newlines that browsers strip).
+ */
+function isSafeRelativeUrl(trimmed: string): boolean {
+  if (!trimmed.startsWith('/')) return false;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return false;
+  // Backslashes, control characters and whitespace are never legitimate here.
+  // eslint-disable-next-line no-control-regex
+  if (/[\\\u0000-\u0020\u007f-\u009f]/.test(trimmed)) return false;
+  return true;
+}
+
 function isSafeHref(href: string): boolean {
   const trimmed = href.trim();
   return (
     trimmed.startsWith('http://') ||
     trimmed.startsWith('https://') ||
-    trimmed.startsWith('/')
+    isSafeRelativeUrl(trimmed)
   );
 }
 
@@ -76,7 +89,7 @@ function isSafeMediaSrc(src: string): boolean {
   return (
     trimmed.startsWith('https://') ||
     trimmed.startsWith('http://') ||
-    trimmed.startsWith('/')
+    isSafeRelativeUrl(trimmed)
   );
 }
 
@@ -100,6 +113,10 @@ function sanitizeWithAllowlist(
   const raw = typeof html === 'string' ? html : '';
   const $ = cheerio.load(raw, { xml: false });
 
+  // domhandler reports <script>/<style> as type "script"/"style" (not "tag"), so the loop
+  // below would skip them. Remove them with all their children (payload text included).
+  $('script, style').remove();
+
   $('*').each((_, el) => {
     if (el.type !== 'tag') return;
     const tag = el.tagName.toLowerCase();
@@ -116,6 +133,11 @@ function sanitizeWithAllowlist(
         if (name === 'href') {
           const href = attribs[name] ?? '';
           if (!isSafeHref(href)) {
+            $(el).removeAttr(name);
+          }
+        } else if (name === 'target') {
+          // Only _blank is kept; named browsing contexts are dropped.
+          if ((attribs[name] ?? '').trim().toLowerCase() !== '_blank') {
             $(el).removeAttr(name);
           }
         }
@@ -155,6 +177,16 @@ function sanitizeWithAllowlist(
         continue;
       }
       $(el).removeAttr(name);
+    }
+  });
+
+  // Never pass author-controlled `rel` through: enforce it when `target` is kept, else drop it.
+  $('a').each((_, el) => {
+    if ($(el).attr('target') !== undefined) {
+      $(el).attr('target', '_blank');
+      $(el).attr('rel', 'noopener noreferrer');
+    } else {
+      $(el).removeAttr('rel');
     }
   });
 

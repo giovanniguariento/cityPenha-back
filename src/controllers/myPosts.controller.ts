@@ -41,6 +41,18 @@ function decodeHtmlEntities(text: string): string {
     .replace(/&amp;/g, '&');
 }
 
+/**
+ * Auto excerpt derived from an article body (raw Gutenberg or plain HTML): block comments
+ * stripped, tags removed, whitespace collapsed and truncated to 280 chars.
+ * Shared by `getOne` and `updateArticlePost` so both compute it identically.
+ */
+function autoExcerptFromContent(html: string): string {
+  const plain = plainTextFromHtml(stripGutenbergBlockComments(html))
+    .replace(/\s+/g, ' ')
+    .trim();
+  return truncate(plain, 280);
+}
+
 function categorySlugFromEmbed(post: WordpressAuthorListPost): string {
   const terms = post._embedded?.['wp:term'];
   if (!Array.isArray(terms)) return '';
@@ -188,10 +200,7 @@ export class MyPostsController {
       let summary: string | undefined;
       if (!isVideo) {
         const excerptPlain = plainTextFromHtml(excerptRaw).replace(/\s+/g, ' ').trim();
-        const autoExcerpt = truncate(
-          plainTextFromHtml(contentForEdit ?? '').replace(/\s+/g, ' ').trim(),
-          280
-        );
+        const autoExcerpt = autoExcerptFromContent(contentForEdit ?? '');
         summary = excerptPlain && excerptPlain !== autoExcerpt ? excerptPlain : '';
       }
 
@@ -372,7 +381,6 @@ export class MyPostsController {
           : stripGutenbergBlockComments(post.content?.raw ?? '');
 
     const articleHtml = sanitizePostArticleHtml(rawContentHtml);
-    const plain = plainTextFromHtml(articleHtml);
     if (!articleHtmlHasContent(articleHtml)) {
       throw validationError('O conteúdo do artigo é obrigatório');
     }
@@ -386,8 +394,7 @@ export class MyPostsController {
     const title = truncate(rawTitle, 80);
 
     const content = wrapHtmlAsGutenbergBlocks(articleHtml);
-    const plainNormalized = plain.replace(/\s+/g, ' ').trim();
-    const autoExcerpt = truncate(plainNormalized, 280);
+    const autoExcerpt = autoExcerptFromContent(articleHtml);
 
     let excerptSource = autoExcerpt;
     if (typeof body.summary === 'string') {
@@ -399,7 +406,12 @@ export class MyPostsController {
       )
         .replace(/\s+/g, ' ')
         .trim();
-      if (currentExcerptPlain && currentExcerptPlain !== autoExcerpt) {
+      // Compare against the auto excerpt of the PREVIOUS body: a stored excerpt that equals it was
+      // auto-generated (and must follow the new body); anything else is a genuine custom summary.
+      const previousAuto = autoExcerptFromContent(
+        post.content?.raw ?? post.content?.rendered ?? ''
+      );
+      if (currentExcerptPlain && currentExcerptPlain !== previousAuto) {
         excerptSource = truncate(currentExcerptPlain, 280);
       }
     }
