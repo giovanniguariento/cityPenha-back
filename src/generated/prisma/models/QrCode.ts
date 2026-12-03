@@ -45,6 +45,7 @@ export type QrCodeMinAggregateOutputType = {
   coinReward: number | null
   expiresAt: Date | null
   revokedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -58,6 +59,7 @@ export type QrCodeMaxAggregateOutputType = {
   coinReward: number | null
   expiresAt: Date | null
   revokedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -71,6 +73,7 @@ export type QrCodeCountAggregateOutputType = {
   coinReward: number
   expiresAt: number
   revokedAt: number
+  createdByUserId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -96,6 +99,7 @@ export type QrCodeMinAggregateInputType = {
   coinReward?: true
   expiresAt?: true
   revokedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -109,6 +113,7 @@ export type QrCodeMaxAggregateInputType = {
   coinReward?: true
   expiresAt?: true
   revokedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -122,6 +127,7 @@ export type QrCodeCountAggregateInputType = {
   coinReward?: true
   expiresAt?: true
   revokedAt?: true
+  createdByUserId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -222,6 +228,7 @@ export type QrCodeGroupByOutputType = {
   coinReward: number
   expiresAt: Date
   revokedAt: Date | null
+  createdByUserId: string | null
   createdAt: Date
   updatedAt: Date
   _count: QrCodeCountAggregateOutputType | null
@@ -258,9 +265,11 @@ export type QrCodeWhereInput = {
   coinReward?: Prisma.IntFilter<"QrCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"QrCode"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableFilter<"QrCode"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
   experience?: Prisma.XOR<Prisma.ExperienceNullableScalarRelationFilter, Prisma.ExperienceWhereInput> | null
+  createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   scans?: Prisma.QrCodeScanListRelationFilter
 }
 
@@ -273,9 +282,11 @@ export type QrCodeOrderByWithRelationInput = {
   coinReward?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   experience?: Prisma.ExperienceOrderByWithRelationInput
+  createdBy?: Prisma.UserOrderByWithRelationInput
   scans?: Prisma.QrCodeScanOrderByRelationAggregateInput
   _relevance?: Prisma.QrCodeOrderByRelevanceInput
 }
@@ -292,9 +303,11 @@ export type QrCodeWhereUniqueInput = Prisma.AtLeast<{
   coinReward?: Prisma.IntFilter<"QrCode"> | number
   expiresAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"QrCode"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableFilter<"QrCode"> | string | null
   createdAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
   experience?: Prisma.XOR<Prisma.ExperienceNullableScalarRelationFilter, Prisma.ExperienceWhereInput> | null
+  createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   scans?: Prisma.QrCodeScanListRelationFilter
 }, "id" | "code">
 
@@ -307,6 +320,7 @@ export type QrCodeOrderByWithAggregationInput = {
   coinReward?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.QrCodeCountOrderByAggregateInput
@@ -328,6 +342,7 @@ export type QrCodeScalarWhereWithAggregatesInput = {
   coinReward?: Prisma.IntWithAggregatesFilter<"QrCode"> | number
   expiresAt?: Prisma.DateTimeWithAggregatesFilter<"QrCode"> | Date | string
   revokedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"QrCode"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableWithAggregatesFilter<"QrCode"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"QrCode"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"QrCode"> | Date | string
 }
@@ -343,6 +358,7 @@ export type QrCodeCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   experience?: Prisma.ExperienceCreateNestedOneWithoutQrCodesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutQrCodesCreatedInput
   scans?: Prisma.QrCodeScanCreateNestedManyWithoutQrCodeInput
 }
 
@@ -355,6 +371,7 @@ export type QrCodeUncheckedCreateInput = {
   coinReward?: number
   expiresAt: Date | string
   revokedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   scans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutQrCodeInput
@@ -371,6 +388,7 @@ export type QrCodeUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   experience?: Prisma.ExperienceUpdateOneWithoutQrCodesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutQrCodesCreatedNestedInput
   scans?: Prisma.QrCodeScanUpdateManyWithoutQrCodeNestedInput
 }
 
@@ -383,6 +401,7 @@ export type QrCodeUncheckedUpdateInput = {
   coinReward?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutQrCodeNestedInput
@@ -397,6 +416,7 @@ export type QrCodeCreateManyInput = {
   coinReward?: number
   expiresAt: Date | string
   revokedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -422,6 +442,7 @@ export type QrCodeUncheckedUpdateManyInput = {
   coinReward?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -451,6 +472,7 @@ export type QrCodeCountOrderByAggregateInput = {
   coinReward?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -469,6 +491,7 @@ export type QrCodeMaxOrderByAggregateInput = {
   coinReward?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -482,6 +505,7 @@ export type QrCodeMinOrderByAggregateInput = {
   coinReward?: Prisma.SortOrder
   expiresAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrder
+  createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -494,6 +518,48 @@ export type QrCodeSumOrderByAggregateInput = {
 export type QrCodeScalarRelationFilter = {
   is?: Prisma.QrCodeWhereInput
   isNot?: Prisma.QrCodeWhereInput
+}
+
+export type QrCodeCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.QrCodeCreateWithoutCreatedByInput, Prisma.QrCodeUncheckedCreateWithoutCreatedByInput> | Prisma.QrCodeCreateWithoutCreatedByInput[] | Prisma.QrCodeUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.QrCodeCreateOrConnectWithoutCreatedByInput | Prisma.QrCodeCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.QrCodeCreateManyCreatedByInputEnvelope
+  connect?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+}
+
+export type QrCodeUncheckedCreateNestedManyWithoutCreatedByInput = {
+  create?: Prisma.XOR<Prisma.QrCodeCreateWithoutCreatedByInput, Prisma.QrCodeUncheckedCreateWithoutCreatedByInput> | Prisma.QrCodeCreateWithoutCreatedByInput[] | Prisma.QrCodeUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.QrCodeCreateOrConnectWithoutCreatedByInput | Prisma.QrCodeCreateOrConnectWithoutCreatedByInput[]
+  createMany?: Prisma.QrCodeCreateManyCreatedByInputEnvelope
+  connect?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+}
+
+export type QrCodeUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.QrCodeCreateWithoutCreatedByInput, Prisma.QrCodeUncheckedCreateWithoutCreatedByInput> | Prisma.QrCodeCreateWithoutCreatedByInput[] | Prisma.QrCodeUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.QrCodeCreateOrConnectWithoutCreatedByInput | Prisma.QrCodeCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.QrCodeUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.QrCodeUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.QrCodeCreateManyCreatedByInputEnvelope
+  set?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  disconnect?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  delete?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  connect?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  update?: Prisma.QrCodeUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.QrCodeUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.QrCodeUpdateManyWithWhereWithoutCreatedByInput | Prisma.QrCodeUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.QrCodeScalarWhereInput | Prisma.QrCodeScalarWhereInput[]
+}
+
+export type QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput = {
+  create?: Prisma.XOR<Prisma.QrCodeCreateWithoutCreatedByInput, Prisma.QrCodeUncheckedCreateWithoutCreatedByInput> | Prisma.QrCodeCreateWithoutCreatedByInput[] | Prisma.QrCodeUncheckedCreateWithoutCreatedByInput[]
+  connectOrCreate?: Prisma.QrCodeCreateOrConnectWithoutCreatedByInput | Prisma.QrCodeCreateOrConnectWithoutCreatedByInput[]
+  upsert?: Prisma.QrCodeUpsertWithWhereUniqueWithoutCreatedByInput | Prisma.QrCodeUpsertWithWhereUniqueWithoutCreatedByInput[]
+  createMany?: Prisma.QrCodeCreateManyCreatedByInputEnvelope
+  set?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  disconnect?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  delete?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  connect?: Prisma.QrCodeWhereUniqueInput | Prisma.QrCodeWhereUniqueInput[]
+  update?: Prisma.QrCodeUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.QrCodeUpdateWithWhereUniqueWithoutCreatedByInput[]
+  updateMany?: Prisma.QrCodeUpdateManyWithWhereWithoutCreatedByInput | Prisma.QrCodeUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.QrCodeScalarWhereInput | Prisma.QrCodeScalarWhereInput[]
 }
 
 export type QrCodeCreateNestedManyWithoutExperienceInput = {
@@ -552,6 +618,77 @@ export type QrCodeUpdateOneRequiredWithoutScansNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.QrCodeUpdateToOneWithWhereWithoutScansInput, Prisma.QrCodeUpdateWithoutScansInput>, Prisma.QrCodeUncheckedUpdateWithoutScansInput>
 }
 
+export type QrCodeCreateWithoutCreatedByInput = {
+  id?: string
+  code: string
+  label: string
+  xpReward?: number
+  coinReward?: number
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  experience?: Prisma.ExperienceCreateNestedOneWithoutQrCodesInput
+  scans?: Prisma.QrCodeScanCreateNestedManyWithoutQrCodeInput
+}
+
+export type QrCodeUncheckedCreateWithoutCreatedByInput = {
+  id?: string
+  code: string
+  label: string
+  experienceId?: string | null
+  xpReward?: number
+  coinReward?: number
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  scans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutQrCodeInput
+}
+
+export type QrCodeCreateOrConnectWithoutCreatedByInput = {
+  where: Prisma.QrCodeWhereUniqueInput
+  create: Prisma.XOR<Prisma.QrCodeCreateWithoutCreatedByInput, Prisma.QrCodeUncheckedCreateWithoutCreatedByInput>
+}
+
+export type QrCodeCreateManyCreatedByInputEnvelope = {
+  data: Prisma.QrCodeCreateManyCreatedByInput | Prisma.QrCodeCreateManyCreatedByInput[]
+  skipDuplicates?: boolean
+}
+
+export type QrCodeUpsertWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.QrCodeWhereUniqueInput
+  update: Prisma.XOR<Prisma.QrCodeUpdateWithoutCreatedByInput, Prisma.QrCodeUncheckedUpdateWithoutCreatedByInput>
+  create: Prisma.XOR<Prisma.QrCodeCreateWithoutCreatedByInput, Prisma.QrCodeUncheckedCreateWithoutCreatedByInput>
+}
+
+export type QrCodeUpdateWithWhereUniqueWithoutCreatedByInput = {
+  where: Prisma.QrCodeWhereUniqueInput
+  data: Prisma.XOR<Prisma.QrCodeUpdateWithoutCreatedByInput, Prisma.QrCodeUncheckedUpdateWithoutCreatedByInput>
+}
+
+export type QrCodeUpdateManyWithWhereWithoutCreatedByInput = {
+  where: Prisma.QrCodeScalarWhereInput
+  data: Prisma.XOR<Prisma.QrCodeUpdateManyMutationInput, Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByInput>
+}
+
+export type QrCodeScalarWhereInput = {
+  AND?: Prisma.QrCodeScalarWhereInput | Prisma.QrCodeScalarWhereInput[]
+  OR?: Prisma.QrCodeScalarWhereInput[]
+  NOT?: Prisma.QrCodeScalarWhereInput | Prisma.QrCodeScalarWhereInput[]
+  id?: Prisma.StringFilter<"QrCode"> | string
+  code?: Prisma.StringFilter<"QrCode"> | string
+  label?: Prisma.StringFilter<"QrCode"> | string
+  experienceId?: Prisma.StringNullableFilter<"QrCode"> | string | null
+  xpReward?: Prisma.IntFilter<"QrCode"> | number
+  coinReward?: Prisma.IntFilter<"QrCode"> | number
+  expiresAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
+  revokedAt?: Prisma.DateTimeNullableFilter<"QrCode"> | Date | string | null
+  createdByUserId?: Prisma.StringNullableFilter<"QrCode"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
+}
+
 export type QrCodeCreateWithoutExperienceInput = {
   id?: string
   code: string
@@ -562,6 +699,7 @@ export type QrCodeCreateWithoutExperienceInput = {
   revokedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdBy?: Prisma.UserCreateNestedOneWithoutQrCodesCreatedInput
   scans?: Prisma.QrCodeScanCreateNestedManyWithoutQrCodeInput
 }
 
@@ -573,6 +711,7 @@ export type QrCodeUncheckedCreateWithoutExperienceInput = {
   coinReward?: number
   expiresAt: Date | string
   revokedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   scans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutQrCodeInput
@@ -604,22 +743,6 @@ export type QrCodeUpdateManyWithWhereWithoutExperienceInput = {
   data: Prisma.XOR<Prisma.QrCodeUpdateManyMutationInput, Prisma.QrCodeUncheckedUpdateManyWithoutExperienceInput>
 }
 
-export type QrCodeScalarWhereInput = {
-  AND?: Prisma.QrCodeScalarWhereInput | Prisma.QrCodeScalarWhereInput[]
-  OR?: Prisma.QrCodeScalarWhereInput[]
-  NOT?: Prisma.QrCodeScalarWhereInput | Prisma.QrCodeScalarWhereInput[]
-  id?: Prisma.StringFilter<"QrCode"> | string
-  code?: Prisma.StringFilter<"QrCode"> | string
-  label?: Prisma.StringFilter<"QrCode"> | string
-  experienceId?: Prisma.StringNullableFilter<"QrCode"> | string | null
-  xpReward?: Prisma.IntFilter<"QrCode"> | number
-  coinReward?: Prisma.IntFilter<"QrCode"> | number
-  expiresAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
-  revokedAt?: Prisma.DateTimeNullableFilter<"QrCode"> | Date | string | null
-  createdAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"QrCode"> | Date | string
-}
-
 export type QrCodeCreateWithoutScansInput = {
   id?: string
   code: string
@@ -631,6 +754,7 @@ export type QrCodeCreateWithoutScansInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   experience?: Prisma.ExperienceCreateNestedOneWithoutQrCodesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutQrCodesCreatedInput
 }
 
 export type QrCodeUncheckedCreateWithoutScansInput = {
@@ -642,6 +766,7 @@ export type QrCodeUncheckedCreateWithoutScansInput = {
   coinReward?: number
   expiresAt: Date | string
   revokedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -673,9 +798,65 @@ export type QrCodeUpdateWithoutScansInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   experience?: Prisma.ExperienceUpdateOneWithoutQrCodesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutQrCodesCreatedNestedInput
 }
 
 export type QrCodeUncheckedUpdateWithoutScansInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  xpReward?: Prisma.IntFieldUpdateOperationsInput | number
+  coinReward?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type QrCodeCreateManyCreatedByInput = {
+  id?: string
+  code: string
+  label: string
+  experienceId?: string | null
+  xpReward?: number
+  coinReward?: number
+  expiresAt: Date | string
+  revokedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type QrCodeUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  xpReward?: Prisma.IntFieldUpdateOperationsInput | number
+  coinReward?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  experience?: Prisma.ExperienceUpdateOneWithoutQrCodesNestedInput
+  scans?: Prisma.QrCodeScanUpdateManyWithoutQrCodeNestedInput
+}
+
+export type QrCodeUncheckedUpdateWithoutCreatedByInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  experienceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  xpReward?: Prisma.IntFieldUpdateOperationsInput | number
+  coinReward?: Prisma.IntFieldUpdateOperationsInput | number
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  scans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutQrCodeNestedInput
+}
+
+export type QrCodeUncheckedUpdateManyWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   code?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
@@ -696,6 +877,7 @@ export type QrCodeCreateManyExperienceInput = {
   coinReward?: number
   expiresAt: Date | string
   revokedAt?: Date | string | null
+  createdByUserId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -710,6 +892,7 @@ export type QrCodeUpdateWithoutExperienceInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdBy?: Prisma.UserUpdateOneWithoutQrCodesCreatedNestedInput
   scans?: Prisma.QrCodeScanUpdateManyWithoutQrCodeNestedInput
 }
 
@@ -721,6 +904,7 @@ export type QrCodeUncheckedUpdateWithoutExperienceInput = {
   coinReward?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   scans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutQrCodeNestedInput
@@ -734,6 +918,7 @@ export type QrCodeUncheckedUpdateManyWithoutExperienceInput = {
   coinReward?: Prisma.IntFieldUpdateOperationsInput | number
   expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -778,9 +963,11 @@ export type QrCodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   coinReward?: boolean
   expiresAt?: boolean
   revokedAt?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   experience?: boolean | Prisma.QrCode$experienceArgs<ExtArgs>
+  createdBy?: boolean | Prisma.QrCode$createdByArgs<ExtArgs>
   scans?: boolean | Prisma.QrCode$scansArgs<ExtArgs>
   _count?: boolean | Prisma.QrCodeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["qrCode"]>
@@ -796,13 +983,15 @@ export type QrCodeSelectScalar = {
   coinReward?: boolean
   expiresAt?: boolean
   revokedAt?: boolean
+  createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type QrCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "label" | "experienceId" | "xpReward" | "coinReward" | "expiresAt" | "revokedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["qrCode"]>
+export type QrCodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "code" | "label" | "experienceId" | "xpReward" | "coinReward" | "expiresAt" | "revokedAt" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["qrCode"]>
 export type QrCodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   experience?: boolean | Prisma.QrCode$experienceArgs<ExtArgs>
+  createdBy?: boolean | Prisma.QrCode$createdByArgs<ExtArgs>
   scans?: boolean | Prisma.QrCode$scansArgs<ExtArgs>
   _count?: boolean | Prisma.QrCodeCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -811,6 +1000,7 @@ export type $QrCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "QrCode"
   objects: {
     experience: Prisma.$ExperiencePayload<ExtArgs> | null
+    createdBy: Prisma.$UserPayload<ExtArgs> | null
     scans: Prisma.$QrCodeScanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -822,6 +1012,10 @@ export type $QrCodePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     coinReward: number
     expiresAt: Date
     revokedAt: Date | null
+    /**
+     * Criador (nullable: QRs legados / admin sem vínculo de User)
+     */
+    createdByUserId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["qrCode"]>
@@ -1165,6 +1359,7 @@ readonly fields: QrCodeFieldRefs;
 export interface Prisma__QrCodeClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   experience<T extends Prisma.QrCode$experienceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QrCode$experienceArgs<ExtArgs>>): Prisma.Prisma__ExperienceClient<runtime.Types.Result.GetResult<Prisma.$ExperiencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  createdBy<T extends Prisma.QrCode$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QrCode$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   scans<T extends Prisma.QrCode$scansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.QrCode$scansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QrCodeScanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1203,6 +1398,7 @@ export interface QrCodeFieldRefs {
   readonly coinReward: Prisma.FieldRef<"QrCode", 'Int'>
   readonly expiresAt: Prisma.FieldRef<"QrCode", 'DateTime'>
   readonly revokedAt: Prisma.FieldRef<"QrCode", 'DateTime'>
+  readonly createdByUserId: Prisma.FieldRef<"QrCode", 'String'>
   readonly createdAt: Prisma.FieldRef<"QrCode", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"QrCode", 'DateTime'>
 }
@@ -1564,6 +1760,25 @@ export type QrCode$experienceArgs<ExtArgs extends runtime.Types.Extensions.Inter
    */
   include?: Prisma.ExperienceInclude<ExtArgs> | null
   where?: Prisma.ExperienceWhereInput
+}
+
+/**
+ * QrCode.createdBy
+ */
+export type QrCode$createdByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
 }
 
 /**

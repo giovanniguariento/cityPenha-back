@@ -70,6 +70,54 @@ describe('reads, XP and anonymous views', () => {
     expect(second.body.data.rewards).toEqual([]);
   });
 
+  it('reopening an already-read article on a later day does not add today to frequency', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const user = await seedUser();
+      const auth = bearerFor(user.firebaseUid, user.email);
+
+      // Yesterday BR (2026-11-19 midday BRT = 15:00Z)
+      await prisma.readPost.create({
+        data: { userId: user.id, wordpressPostId: POST_ID, createdAt: new Date('2026-11-19T15:00:00.000Z') },
+      });
+      await prisma.rewardLedger.create({
+        data: {
+          userId: user.id,
+          source: `READ_XP:${POST_ID}`,
+          reason: 'granted',
+          xpDelta: 10,
+          coinsDelta: 0,
+        },
+      });
+      await prisma.user.update({ where: { id: user.id }, data: { xp: 10 } });
+
+      // Today BR (2026-11-20 midday)
+      vi.setSystemTime(new Date('2026-11-20T15:00:00.000Z'));
+
+      const reopen = await request(app).post(`/user/read/${POST_ID}`).set('Authorization', auth).send({});
+      expect(reopen.status).toBe(200);
+      expect(reopen.body.data.alreadyRead).toBe(true);
+      expect(reopen.body.data.rewards).toEqual([]);
+      expect(reopen.body.data.daysWithReads).toEqual(['2026-11-19']);
+      expect(reopen.body.data.user.xp).toBe(10);
+
+      const frequency = await request(app)
+        .get('/user/me/frequency')
+        .set('Authorization', auth);
+      expect(frequency.status).toBe(200);
+      expect(frequency.body.data.daysWithReads).toEqual(['2026-11-19']);
+      expect(frequency.body.data.today).toBe('2026-11-20');
+      expect(frequency.body.data.readToday).toBe(false);
+
+      const readCount = await prisma.readPost.count({
+        where: { userId: user.id, wordpressPostId: POST_ID },
+      });
+      expect(readCount).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('POST /post/:id/view requires UUID v4 visitorId', async () => {
     const res = await request(app).post(`/post/${POST_ID}/view`).send({ visitorId: 'bad' });
     expect(res.status).toBe(400);
@@ -281,6 +329,7 @@ describe('reads, XP and anonymous views', () => {
       expect(mine.body.data).toEqual({
         daysWithReads: [],
         today: '2026-11-20',
+        readsToday: 0,
         currentStreak: 0,
         readToday: false,
         graceActive: false,
@@ -314,6 +363,7 @@ describe('reads, XP and anonymous views', () => {
         expect(res.body.data).toEqual({
           daysWithReads: ['2026-11-26', '2026-11-27', '2026-11-28'],
           today: '2026-11-28',
+          readsToday: 1,
           currentStreak: 3,
           readToday: true,
           graceActive: false,
@@ -346,6 +396,7 @@ describe('reads, XP and anonymous views', () => {
         expect(res.body.data).toEqual({
           daysWithReads: ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'],
           today: '2026-11-29',
+          readsToday: 1,
           currentStreak: 4,
           readToday: true,
           graceActive: false,
@@ -380,6 +431,25 @@ describe('reads, XP and anonymous views', () => {
         expect(await prisma.rewardLedger.count({ where: { userId: user.id } })).toBe(0);
         expect(await prisma.userMission.count({ where: { userId: user.id } })).toBe(0);
         expect(await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).toEqual(before);
+      });
+
+      it('readsToday counts distinct BR-day reads and ignores other users (P1-07)', async () => {
+        const user = await seedUser({ firebaseUid: TEST_UIDS.user });
+        const other = await seedUser({ firebaseUid: TEST_UIDS.user2 });
+        await seedReadAt(user.id, 1, '2026-11-29T02:59:59.000Z'); // still Sat BR
+        await seedReadAt(user.id, 2, '2026-11-29T03:00:00.000Z'); // Sun BR
+        await seedReadAt(user.id, 3, '2026-11-29T15:00:00.000Z'); // Sun BR
+        await seedReadAt(other.id, 4, '2026-11-29T15:00:00.000Z');
+        vi.setSystemTime(new Date('2026-11-29T16:00:00.000Z'));
+
+        const res = await frequencyAs(user);
+
+        expect(res.status).toBe(200);
+        expect(res.body.data.today).toBe('2026-11-29');
+        expect(res.body.data.readsToday).toBe(2);
+        expect(res.body.data.readToday).toBe(true);
+        expect(res.headers['cache-control']).toBe('private, no-store');
+        expect(res.headers['vary']).toMatch(/Authorization/i);
       });
     });
   });

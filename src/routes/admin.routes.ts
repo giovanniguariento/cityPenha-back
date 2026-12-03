@@ -53,6 +53,10 @@ router.patch(
   '/users/:userId/can-create-experiences',
   asyncHandler(c.setCanCreateExperiences)
 );
+router.patch(
+  '/users/:userId/can-create-qr-codes',
+  asyncHandler(c.setCanCreateQrCodes)
+);
 
 // Auditoria do reward ledger (analytics / suporte)
 router.get('/users/:userId/ledger', asyncHandler(c.getUserLedger));

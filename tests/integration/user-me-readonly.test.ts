@@ -100,8 +100,18 @@ describe('GET /user/me is side-effect free (P0-04)', () => {
 
     expect(res.status).toBe(200);
     expect(Object.keys(res.body.data).sort()).toEqual(
-      ['badges', 'completedMissionsCount', 'daysWithReads', 'level', 'levelProgress', 'missions', 'user'].sort()
+      [
+        'badges',
+        'completedMissionsCount',
+        'daysWithReads',
+        'level',
+        'levelProgress',
+        'missions',
+        'readsToday',
+        'user',
+      ].sort()
     );
+    expect(typeof res.body.data.readsToday).toBe('number');
     expect(res.body.data.user).toEqual(
       expect.objectContaining({ id: user.id, email: user.email, xp: 80, coins: 30 })
     );
@@ -127,11 +137,12 @@ describe('GET /user/me is side-effect free (P0-04)', () => {
     ]);
     // Read-only level view: eligible Level 2, nothing paid.
     expect(res.body.data.level).toEqual(expect.objectContaining({ levelNumber: 2, title: 'Explorador' }));
+    // Band XP: floor=50, span=950 → (80-50)/950 ≈ 3.16%; missions required 0 → 100% → 51.58
     expect(res.body.data.levelProgress).toEqual({
-      percentage: 54, // xp 80/1000 = 8%, missions: next level requires 0 → 100% → 54%
+      percentage: 51.58,
       currentLevel: 2,
       nextLevel: 3,
-      xp: { current: 80, requiredForNext: 1000 },
+      xp: { current: 80, requiredForNext: 1000, bandMinXp: 50 },
       missions: { current: 1, requiredForNext: 0 },
     });
 

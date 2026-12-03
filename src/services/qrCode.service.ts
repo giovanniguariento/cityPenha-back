@@ -1,6 +1,7 @@
 /**
  * QR Codes de check-in em eventos da Agenda.
  * Admin: CRUD com exclusão lógica (revokedAt) e renovação (nova expiresAt).
+ * Criador (canCreateQrCodes): CRUD nos próprios QRs ligados a experiências próprias.
  * Usuário: scan autenticado com limite de 1 concessão por QR/dia civil BR.
  */
 import { randomBytes } from 'node:crypto';
@@ -34,10 +35,14 @@ export interface QrCodeAdminView {
   updatedAt: string;
 }
 
+/** Mesma forma da view admin — usada também nas rotas `/qr-codes/mine*`. */
+export type QrCodeCreatorView = QrCodeAdminView;
+
 export interface QrCodeScanExperienceView {
   id: string;
   slug: string;
   title: string;
+  venue?: string;
 }
 
 export interface QrCodeScanResult {
@@ -52,9 +57,31 @@ export interface QrCodeScanResult {
   experience: QrCodeScanExperienceView;
 }
 
+/** Public preview for anonymous `/qr/:code` screens (no admin/internal fields). */
+export interface QrCodePreviewExperienceView {
+  title: string;
+  slug: string;
+  venue: string;
+  coverImageUrl: string;
+}
+
+export interface QrCodePreviewView {
+  code: string;
+  xpReward: number;
+  coinReward: number;
+  experience: QrCodePreviewExperienceView | null;
+}
+
 type QrCodeWithExperience = QrCode & {
   experience: Pick<Experience, 'id' | 'slug' | 'title' | 'status'> | null;
   _count?: { scans: number };
+};
+
+type QrCodeWithPreviewExperience = QrCode & {
+  experience: Pick<
+    Experience,
+    'id' | 'slug' | 'title' | 'status' | 'venue' | 'coverUrl'
+  > | null;
 };
 
 function computeStatus(row: QrCodeWithExperience, now = new Date()): QrCodeStatus {
@@ -124,7 +151,10 @@ export class QrCodeService {
     return row ? toAdminView(row) : null;
   }
 
-  async create(input: QrCodeCreateInput): Promise<QrCodeAdminView> {
+  async create(
+    input: QrCodeCreateInput,
+    opts: { createdByUserId?: string | null } = {}
+  ): Promise<QrCodeAdminView> {
     const label = input.label.trim();
     if (!label) throw validationError('label is required');
 
@@ -138,7 +168,7 @@ export class QrCodeService {
 
     const experience = await prisma.experience.findUnique({
       where: { id: input.experienceId },
-      select: { id: true, slug: true, title: true, status: true },
+      select: { id: true, slug: true, title: true, status: true, createdByUserId: true },
     });
     if (!experience) throw notFound('Experience not found');
 
@@ -150,6 +180,7 @@ export class QrCodeService {
         xpReward: Math.max(0, Math.floor(input.xpReward)),
         coinReward: Math.max(0, Math.floor(input.coinReward ?? 0)),
         expiresAt,
+        ...(opts.createdByUserId ? { createdByUserId: opts.createdByUserId } : {}),
       },
       include: {
         experience: { select: { id: true, slug: true, title: true, status: true } },
@@ -158,6 +189,46 @@ export class QrCodeService {
     });
 
     return toAdminView(row);
+  }
+
+  /**
+   * Criador: QR só em experiência própria. Ownership via `createdByUserId` no QR.
+   */
+  async createForCreator(
+    userId: string,
+    input: QrCodeCreateInput
+  ): Promise<QrCodeCreatorView> {
+    const experience = await prisma.experience.findUnique({
+      where: { id: input.experienceId },
+      select: { id: true, createdByUserId: true },
+    });
+    if (!experience || experience.createdByUserId !== userId) {
+      throw notFound('Experience not found');
+    }
+    return this.create(input, { createdByUserId: userId });
+  }
+
+  async listMine(userId: string): Promise<QrCodeCreatorView[]> {
+    const rows = await prisma.qrCode.findMany({
+      where: { createdByUserId: userId },
+      include: {
+        experience: { select: { id: true, slug: true, title: true, status: true } },
+        _count: { select: { scans: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    return rows.map(toAdminView);
+  }
+
+  async getMineById(userId: string, id: string): Promise<QrCodeCreatorView | null> {
+    const row = await prisma.qrCode.findFirst({
+      where: { id, createdByUserId: userId },
+      include: {
+        experience: { select: { id: true, slug: true, title: true, status: true } },
+        _count: { select: { scans: true } },
+      },
+    });
+    return row ? toAdminView(row) : null;
   }
 
   async update(id: string, input: QrCodeUpdateInput): Promise<QrCodeAdminView> {
@@ -212,6 +283,19 @@ export class QrCodeService {
     return toAdminView(row);
   }
 
+  async updateMine(
+    userId: string,
+    id: string,
+    input: QrCodeUpdateInput
+  ): Promise<QrCodeCreatorView> {
+    const existing = await prisma.qrCode.findFirst({
+      where: { id, createdByUserId: userId },
+      select: { id: true },
+    });
+    if (!existing) throw notFound('QR code not found');
+    return this.update(id, input);
+  }
+
   async revoke(id: string): Promise<QrCodeAdminView> {
     const existing = await prisma.qrCode.findUnique({
       where: { id },
@@ -234,6 +318,59 @@ export class QrCodeService {
     return toAdminView(row);
   }
 
+  async revokeMine(userId: string, id: string): Promise<QrCodeCreatorView> {
+    const existing = await prisma.qrCode.findFirst({
+      where: { id, createdByUserId: userId },
+      select: { id: true },
+    });
+    if (!existing) throw notFound('QR code not found');
+    return this.revoke(id);
+  }
+
+  /**
+   * Public read-only preview for an active QR code. Zero DB writes.
+   * Returns 404 when the code is missing, revoked, expired, or its event is unavailable.
+   */
+  async preview(rawCode: string): Promise<QrCodePreviewView> {
+    const code = rawCode.trim();
+    if (!code) throw notFound('QR code is invalid', { reason: 'invalid' });
+
+    const qr = await prisma.qrCode.findUnique({
+      where: { code },
+      include: {
+        experience: {
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            status: true,
+            venue: true,
+            coverUrl: true,
+          },
+        },
+      },
+    });
+
+    if (!qr || computeStatus(qr as QrCodeWithExperience) !== 'active') {
+      throw notFound('QR code is invalid', { reason: 'invalid' });
+    }
+
+    const previewQr = qr as QrCodeWithPreviewExperience;
+    return {
+      code: previewQr.code,
+      xpReward: previewQr.xpReward,
+      coinReward: previewQr.coinReward,
+      experience: previewQr.experience
+        ? {
+            title: previewQr.experience.title,
+            slug: previewQr.experience.slug,
+            venue: previewQr.experience.venue,
+            coverImageUrl: previewQr.experience.coverUrl,
+          }
+        : null,
+    };
+  }
+
   /**
    * Valida o QR e garante um registro de scan no dia civil BR.
    * Não aplica recompensa — isso fica no side-effect da gamificação via `qrScanId`.
@@ -245,7 +382,9 @@ export class QrCodeService {
     const qr = await prisma.qrCode.findUnique({
       where: { code },
       include: {
-        experience: { select: { id: true, slug: true, title: true, status: true } },
+        experience: {
+          select: { id: true, slug: true, title: true, status: true, venue: true },
+        },
       },
     });
 
@@ -261,6 +400,7 @@ export class QrCodeService {
       id: qr.experience.id,
       slug: qr.experience.slug,
       title: qr.experience.title,
+      venue: qr.experience.venue,
     };
 
     try {

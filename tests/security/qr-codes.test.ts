@@ -90,4 +90,38 @@ describe('qr-codes authorization', () => {
     const res = await request(app).post('/qr-codes/scan').send({ code: qr.code });
     expect(res.status).toBe(401);
   });
+
+  it('creator QR routes return 401 without auth', async () => {
+    const post = await request(app).post('/qr-codes').send({
+      experienceId: 'x',
+      label: 'X',
+      xpReward: 1,
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+    });
+    expect(post.status).toBe(401);
+
+    const mine = await request(app).get('/qr-codes/mine');
+    expect(mine.status).toBe(401);
+  });
+
+  it('creator QR routes return 403 without canCreateQrCodes', async () => {
+    const user = await seedUser({ firebaseUid: TEST_UIDS.user });
+    const experience = await seedPublishedExperience(user.id);
+    const auth = bearerFor(user.firebaseUid, user.email);
+
+    const post = await request(app)
+      .post('/qr-codes')
+      .set('Authorization', auth)
+      .send({
+        experienceId: experience.id,
+        label: 'Bloqueado',
+        xpReward: 10,
+        expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+      });
+    expect(post.status).toBe(403);
+    expect(post.body.error).toBe('FORBIDDEN');
+
+    const mine = await request(app).get('/qr-codes/mine').set('Authorization', auth);
+    expect(mine.status).toBe(403);
+  });
 });

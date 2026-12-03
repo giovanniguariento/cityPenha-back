@@ -17,6 +17,9 @@ import {
 } from '../helpers/post.helper';
 import { brazilTodayYyyyMmDd } from '../lib/brTime';
 import { computeStreakStatus } from '../services/gamification/metrics/consecutiveReadingDays.metric';
+import { countReadsToday } from '../services/gamification/metrics/readsToday.metric';
+import { listUserLedger } from '../services/gamification/userLedger';
+import { setFeedCacheHeaders } from '../helpers/feedCache.helper';
 import { sendJsonSuccess } from '../lib/apiResponse';
 import { toPublicUser } from '../helpers/userResponse.helper';
 import {
@@ -254,11 +257,14 @@ export class UserController {
     }
     const id = user.id;
     const snapshot = await gamification.getUserSummary(id);
+    const today = brazilTodayYyyyMmDd();
+    const readsToday = await countReadsToday(prisma, id, today);
 
     sendJsonSuccess(res, {
       user: toPublicUser({ ...user, xp: snapshot.user.xp, coins: snapshot.user.coins }),
       completedMissionsCount: snapshot.completedMissionsCount,
       daysWithReads: snapshot.daysWithReads,
+      readsToday,
       missions: snapshot.missions,
       badges: snapshot.badges,
       level: snapshot.level,
@@ -384,8 +390,9 @@ export class UserController {
   };
 
   /**
-   * GET /user/me/frequency — dias em que leu notícia, data de hoje (YYYY-MM-DD, calendário BR)
-   * e o status canônico da sequência (`currentStreak`, `readToday`, `graceActive`).
+   * GET /user/me/frequency — dias em que leu notícia, data de hoje (YYYY-MM-DD, calendário BR),
+   * status canônico da sequência (`currentStreak`, `readToday`, `graceActive`) e `readsToday`.
+   * Strictly read-only (zero DB writes).
    */
   public getFrequency = async (req: Request, res: Response): Promise<void> => {
     const user = req.appUser;
@@ -396,8 +403,33 @@ export class UserController {
 
     const daysWithReads = await gamification.getDaysWithReads(id);
     const today = brazilTodayYyyyMmDd();
+    const readsToday = await countReadsToday(prisma, id, today);
 
-    sendJsonSuccess(res, { daysWithReads, today, ...computeStreakStatus(daysWithReads, today) });
+    setFeedCacheHeaders(res, true);
+    sendJsonSuccess(res, {
+      daysWithReads,
+      today,
+      readsToday,
+      ...computeStreakStatus(daysWithReads, today),
+    });
+  };
+
+  /**
+   * GET /user/me/ledger — extrato de XP e moedas do usuário autenticado (somente leitura).
+   * Query: `limit` (1..50, default 20), `cursor` (id da última entrada da página anterior).
+   */
+  public getLedger = async (req: Request, res: Response): Promise<void> => {
+    const user = req.appUser;
+    if (!user) {
+      throw unauthorized('Unauthorized');
+    }
+
+    setFeedCacheHeaders(res, true);
+    const page = await listUserLedger(user.id, {
+      limit: req.query.limit,
+      cursor: typeof req.query.cursor === 'string' ? req.query.cursor : undefined,
+    });
+    sendJsonSuccess(res, page);
   };
 
   public recordRead = async (req: Request, res: Response): Promise<void> => {

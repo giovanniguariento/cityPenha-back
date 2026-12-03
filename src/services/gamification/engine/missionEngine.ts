@@ -152,6 +152,8 @@ function toView(mission: Mission, um: UserMission | undefined, progress: number)
     completed: um?.completed ?? false,
     completedAt: nowIso(um?.completedAt ?? null),
     isReversible: mission.isReversible,
+    startsAt: nowIso(mission.startsAt ?? null),
+    endsAt: nowIso(mission.endsAt ?? null),
   };
 }
 

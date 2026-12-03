@@ -108,6 +108,7 @@ const ADMIN_ROUTES: AdminRoute[] = [
   { method: 'post', pattern: '/users/:userId/wordpress-access/provision', body: { force: true } },
   { method: 'patch', pattern: '/users/:userId/can-create-posts', body: { enabled: true } },
   { method: 'patch', pattern: '/users/:userId/can-create-experiences', body: { enabled: true } },
+  { method: 'patch', pattern: '/users/:userId/can-create-qr-codes', body: { enabled: true } },
   // Reward ledger
   { method: 'get', pattern: '/users/:userId/ledger' },
   // QR codes

@@ -33,7 +33,9 @@ export class AdminQrCodeController {
 
   create = async (req: Request, res: Response): Promise<void> => {
     const input = parseBody(qrCodeCreateSchema, req.body);
-    const item = await qrCodeService.create(input);
+    const item = await qrCodeService.create(input, {
+      createdByUserId: req.appUser?.id ?? null,
+    });
     sendJsonSuccess(res, item, { status: 201 });
   };
 

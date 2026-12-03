@@ -240,6 +240,9 @@ model User {
   // Agenda / Experiences permission (admin-gated; independent of WordPress)
   canCreateExperiences Boolean @default(false)
 
+  // QR check-in codes permission (admin-gated; independent of posts/experiences)
+  canCreateQrCodes Boolean @default(false)
+
   // Gamification
   xp    Int @default(0)
   coins Int @default(0)
@@ -261,6 +264,7 @@ model User {
   experienceShares         ExperienceShare[]
   experienceComments       ExperienceComment[]
   experienceCommentLikes   ExperienceCommentLike[]
+  qrCodesCreated           QrCode[]                @relation("QrCodeCreator")
   qrCodeScans              QrCodeScan[]
 
   @@map("users")
@@ -550,11 +554,15 @@ model QrCode {
   coinReward   Int         @default(0)
   expiresAt    DateTime
   revokedAt    DateTime?
+  /// Criador (nullable: QRs legados / admin sem vínculo de User)
+  createdByUserId String?
+  createdBy       User?    @relation("QrCodeCreator", fields: [createdByUserId], references: [id], onDelete: SetNull)
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
   scans        QrCodeScan[]
 
   @@index([experienceId])
+  @@index([createdByUserId])
   @@map("qr_codes")
 }
 

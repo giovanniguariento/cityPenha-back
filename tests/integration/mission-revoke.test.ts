@@ -221,6 +221,79 @@ describe('mission lifecycle edges (M1)', () => {
     await disconnectPrisma();
   });
 
+  it('exposes startsAt and endsAt (ISO or null) on GET /mission, GET /user/me, and write snapshots', async () => {
+    const user = await seedUser({ withSystemFolders: true });
+    const auth = bearerFor(user.firebaseUid, user.email);
+    const startsAt = new Date('2026-01-01T00:00:00.000Z');
+    const endsAt = new Date('2026-12-31T23:59:59.000Z');
+    const windowed = await prisma.mission.create({
+      data: {
+        key: 'windowed_like',
+        title: 'Windowed Like',
+        metricKey: 'total_likes',
+        target: 1,
+        coinReward: 5,
+        xpReward: 10,
+        isActive: true,
+        startsAt,
+        endsAt,
+      },
+    });
+    const openEnded = await seedMission({
+      key: 'open_ended_like',
+      title: 'Open Ended Like',
+      metricKey: 'total_likes',
+      target: 2,
+      coinReward: 1,
+      xpReward: 2,
+    });
+
+    const catalog = await request(app).get('/mission').set('Authorization', auth);
+    expect(catalog.status).toBe(200);
+    expect(catalog.body.data).toContainEqual(
+      expect.objectContaining({
+        id: windowed.id,
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
+      })
+    );
+    expect(catalog.body.data).toContainEqual(
+      expect.objectContaining({
+        id: openEnded.id,
+        startsAt: null,
+        endsAt: null,
+      })
+    );
+
+    const me = await request(app).get('/user/me').set('Authorization', auth);
+    expect(me.status).toBe(200);
+    expect(me.body.data.missions).toContainEqual(
+      expect.objectContaining({
+        id: windowed.id,
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
+      })
+    );
+    expect(me.body.data.missions).toContainEqual(
+      expect.objectContaining({ id: openEnded.id, startsAt: null, endsAt: null })
+    );
+
+    const liked = await request(app).post(`/post/${POST_ID}/like`).set('Authorization', auth).send({});
+    expect(liked.status).toBe(200);
+    expect(liked.body.data.missions).toContainEqual(
+      expect.objectContaining({
+        id: windowed.id,
+        startsAt: startsAt.toISOString(),
+        endsAt: endsAt.toISOString(),
+        progress: 1,
+        completed: true,
+      })
+    );
+    expect(liked.body.data.missions).toContainEqual(
+      expect.objectContaining({ id: openEnded.id, startsAt: null, endsAt: null, progress: 1 })
+    );
+  });
+
   it('does not evaluate, complete, or grant a mission with startsAt in the future', async () => {
     const user = await seedUser({ withSystemFolders: true });
     const auth = bearerFor(user.firebaseUid, user.email);

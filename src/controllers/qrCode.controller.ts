@@ -1,13 +1,17 @@
 /**
- * Scan autenticado de QR Code de check-in.
+ * Preview/scan públicos + CRUD de QR para criadores (canCreateQrCodes).
  */
 import type { Request, Response } from 'express';
 import type { ZodError, ZodType } from 'zod';
 import { sendJsonSuccess } from '../lib/apiResponse';
-import { unauthorized, validationError } from '../lib/httpErrors';
+import { notFound, unauthorized, validationError } from '../lib/httpErrors';
 import { gamification } from '../services';
 import { qrCodeService } from '../services/qrCode.service';
-import { qrCodeScanBodySchema } from '../services/qrCode.schemas';
+import {
+  qrCodeCreateSchema,
+  qrCodeScanBodySchema,
+  qrCodeUpdateSchema,
+} from '../services/qrCode.schemas';
 
 function parseBody<T>(schema: ZodType<T>, body: unknown): T {
   const result = schema.safeParse(body);
@@ -19,6 +23,57 @@ function parseBody<T>(schema: ZodType<T>, body: unknown): T {
 }
 
 export class QrCodeController {
+  create = async (req: Request, res: Response): Promise<void> => {
+    const user = req.appUser;
+    if (!user) throw unauthorized('Unauthorized');
+    const input = parseBody(qrCodeCreateSchema, req.body);
+    const item = await qrCodeService.createForCreator(user.id, input);
+    sendJsonSuccess(res, item, { status: 201 });
+  };
+
+  listMine = async (req: Request, res: Response): Promise<void> => {
+    const user = req.appUser;
+    if (!user) throw unauthorized('Unauthorized');
+    const items = await qrCodeService.listMine(user.id);
+    sendJsonSuccess(res, items);
+  };
+
+  getMine = async (req: Request, res: Response): Promise<void> => {
+    const user = req.appUser;
+    if (!user) throw unauthorized('Unauthorized');
+    const { id } = req.params;
+    if (!id) throw validationError('Missing id');
+    const item = await qrCodeService.getMineById(user.id, id);
+    if (!item) throw notFound('QR code not found');
+    sendJsonSuccess(res, item);
+  };
+
+  updateMine = async (req: Request, res: Response): Promise<void> => {
+    const user = req.appUser;
+    if (!user) throw unauthorized('Unauthorized');
+    const { id } = req.params;
+    if (!id) throw validationError('Missing id');
+    const input = parseBody(qrCodeUpdateSchema, req.body);
+    const item = await qrCodeService.updateMine(user.id, id, input);
+    sendJsonSuccess(res, item);
+  };
+
+  revokeMine = async (req: Request, res: Response): Promise<void> => {
+    const user = req.appUser;
+    if (!user) throw unauthorized('Unauthorized');
+    const { id } = req.params;
+    if (!id) throw validationError('Missing id');
+    const item = await qrCodeService.revokeMine(user.id, id);
+    sendJsonSuccess(res, item);
+  };
+
+  /** Public, read-only preview for anonymous `/qr/:code` screens. */
+  preview = async (req: Request, res: Response): Promise<void> => {
+    const code = String(req.params.code ?? '');
+    const preview = await qrCodeService.preview(code);
+    sendJsonSuccess(res, preview);
+  };
+
   scan = async (req: Request, res: Response): Promise<void> => {
     const user = req.appUser;
     if (!user) throw unauthorized('Unauthorized');
@@ -50,6 +105,7 @@ export class QrCodeController {
       status,
       xpGranted: result.xpGranted,
       coinsGranted: result.coinsGranted,
+      scanDay: result.scanDay,
       experience: result.experience,
       missions: snapshot.missions,
       badges: snapshot.badges,

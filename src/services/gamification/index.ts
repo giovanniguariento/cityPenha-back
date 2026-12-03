@@ -13,6 +13,13 @@
  * sem acoplar ao engine principal.
  */
 import { Prisma } from '../../generated/prisma/client';
+import {
+  getXpPerComment,
+  getXpPerExperienceComment,
+  getXpPerExperienceLike,
+  getXpPerExperienceShare,
+  getXpPerRead,
+} from '../../config/gamificationXp';
 import { prisma } from '../../lib/prisma';
 import { toBrazilYyyyMmDd } from '../../lib/brTime';
 import { listMetricKeys, registerBuiltInMetrics } from './metrics/index';
@@ -36,16 +43,14 @@ import type {
   UserSummary,
 } from './types';
 
-function envXp(name: string, fallback: number): number {
-  const n = Number(process.env[name]);
-  return Number.isFinite(n) && n >= 0 ? Math.floor(n) : fallback;
-}
+/** Re-exported so callers can advertise the same configured read XP. */
+export { getXpPerRead } from '../../config/gamificationXp';
 
-const XP_PER_READ = envXp('XP_PER_READ', 10);
-const XP_PER_COMMENT = envXp('XP_PER_COMMENT', 1);
-const XP_PER_EXPERIENCE_LIKE = envXp('XP_PER_EXPERIENCE_LIKE', 5);
-const XP_PER_EXPERIENCE_SHARE = envXp('XP_PER_EXPERIENCE_SHARE', 5);
-const XP_PER_EXPERIENCE_COMMENT = envXp('XP_PER_EXPERIENCE_COMMENT', XP_PER_COMMENT);
+const XP_PER_READ = getXpPerRead();
+const XP_PER_COMMENT = getXpPerComment();
+const XP_PER_EXPERIENCE_LIKE = getXpPerExperienceLike();
+const XP_PER_EXPERIENCE_SHARE = getXpPerExperienceShare();
+const XP_PER_EXPERIENCE_COMMENT = getXpPerExperienceComment();
 
 registerBuiltInMetrics();
 
@@ -599,6 +604,8 @@ export class GamificationFacade {
       completed: false,
       completedAt: null,
       isReversible: m.isReversible,
+      startsAt: m.startsAt ? m.startsAt.toISOString() : null,
+      endsAt: m.endsAt ? m.endsAt.toISOString() : null,
     }));
   }
 

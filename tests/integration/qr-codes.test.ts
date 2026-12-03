@@ -100,6 +100,81 @@ describe('qr-codes API', () => {
     expect(updateRevoked.status).toBe(400);
   });
 
+  it('GET /qr-codes/:code/preview returns public reward + experience for an active QR', async () => {
+    const creator = await seedUser({ firebaseUid: TEST_UIDS.user2 });
+    const experience = await seedPublishedExperience(creator.id, {
+      slug: 'preview-event',
+      title: 'Show Preview',
+      xpReward: 999,
+    });
+    const qr = await seedQrCode({
+      experienceId: experience.id,
+      code: 'previewactive001',
+      xpReward: 30,
+      coinReward: 10,
+    });
+
+    const beforeScans = await prisma.qrCodeScan.count();
+    const beforeLedger = await prisma.rewardLedger.count();
+    const beforeUserXp = await prisma.user.aggregate({ _sum: { xp: true } });
+
+    const res = await request(app).get(`/qr-codes/${qr.code}/preview`);
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({
+      code: 'previewactive001',
+      xpReward: 30,
+      coinReward: 10,
+      experience: {
+        title: 'Show Preview',
+        slug: 'preview-event',
+        venue: 'Praça Central',
+        coverImageUrl: 'https://example.com/experience-cover.jpg',
+      },
+    });
+    expect(res.body.data).not.toHaveProperty('label');
+    expect(res.body.data).not.toHaveProperty('revokedAt');
+    expect(res.body.data).not.toHaveProperty('expiresAt');
+    expect(res.body.data).not.toHaveProperty('experienceId');
+    expect(res.body.data).not.toHaveProperty('scanCount');
+    expect(res.body.data.experience).not.toHaveProperty('id');
+    expect(res.body.data.experience).not.toHaveProperty('status');
+
+    expect(await prisma.qrCodeScan.count()).toBe(beforeScans);
+    expect(await prisma.rewardLedger.count()).toBe(beforeLedger);
+    const afterUserXp = await prisma.user.aggregate({ _sum: { xp: true } });
+    expect(afterUserXp._sum.xp).toBe(beforeUserXp._sum.xp);
+  });
+
+  it('GET /qr-codes/:code/preview returns 404 for inactive or missing codes', async () => {
+    const creator = await seedUser({ firebaseUid: TEST_UIDS.user2 });
+    const published = await seedPublishedExperience(creator.id, { slug: 'preview-pub' });
+    const draft = await seedPublishedExperience(creator.id, {
+      slug: 'preview-draft',
+      status: 'draft',
+    });
+
+    const expired = await seedQrCode({
+      experienceId: published.id,
+      code: 'previewexpired01',
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    const revoked = await seedQrCode({
+      experienceId: published.id,
+      code: 'previewrevoked01',
+      revokedAt: new Date(),
+    });
+    const draftQr = await seedQrCode({
+      experienceId: draft.id,
+      code: 'previewdraft0001',
+    });
+
+    for (const code of [expired.code, revoked.code, draftQr.code, 'does-not-exist-qr']) {
+      const res = await request(app).get(`/qr-codes/${code}/preview`);
+      expect(res.status, code).toBe(404);
+      expect(res.body.error, code).toBe('NOT_FOUND');
+    }
+  });
+
   it('scan grants points once per day and redirects payload includes experience', async () => {
     const user = await seedUser({ firebaseUid: TEST_UIDS.user });
     const creator = await seedUser({ firebaseUid: TEST_UIDS.user2 });
@@ -319,5 +394,132 @@ describe('qr-codes API', () => {
     expect(keys).toContain('total_qr_scans');
     expect(keys).toContain('distinct_qr_events');
     expect(keys).toContain('qr_scan_days_in_event');
+  });
+
+  describe('creator QR codes (canCreateQrCodes)', () => {
+    async function seedQrCreator(uid = TEST_UIDS.user) {
+      const user = await seedUser({ firebaseUid: uid });
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { canCreateQrCodes: true },
+      });
+      return prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+    }
+
+    it('creates QR on own experience with rewards and lists it in mine', async () => {
+      const creator = await seedQrCreator();
+      const experience = await seedPublishedExperience(creator.id, { title: 'Show próprio' });
+      const auth = bearerFor(creator.firebaseUid, creator.email);
+
+      const created = await request(app)
+        .post('/qr-codes')
+        .set('Authorization', auth)
+        .send({
+          experienceId: experience.id,
+          label: 'Entrada VIP',
+          xpReward: 40,
+          coinReward: 8,
+          expiresAt: tomorrowIso(),
+        });
+      expect(created.status).toBe(201);
+      expect(created.body.data.label).toBe('Entrada VIP');
+      expect(created.body.data.xpReward).toBe(40);
+      expect(created.body.data.coinReward).toBe(8);
+      expect(created.body.data.code).toMatch(/^[a-f0-9]{32}$/);
+
+      const row = await prisma.qrCode.findUniqueOrThrow({ where: { id: created.body.data.id } });
+      expect(row.createdByUserId).toBe(creator.id);
+
+      const mine = await request(app).get('/qr-codes/mine').set('Authorization', auth);
+      expect(mine.status).toBe(200);
+      expect(mine.body.data).toHaveLength(1);
+      expect(mine.body.data[0].id).toBe(created.body.data.id);
+    });
+
+    it('rejects create on someone else’s experience with 404 and zero rows', async () => {
+      const owner = await seedUser({ firebaseUid: TEST_UIDS.user2 });
+      const experience = await seedPublishedExperience(owner.id);
+      const creator = await seedQrCreator(TEST_UIDS.user);
+      const before = await prisma.qrCode.count();
+
+      const res = await request(app)
+        .post('/qr-codes')
+        .set('Authorization', bearerFor(creator.firebaseUid, creator.email))
+        .send({
+          experienceId: experience.id,
+          label: 'Hijack',
+          xpReward: 99,
+          expiresAt: tomorrowIso(),
+        });
+      expect(res.status).toBe(404);
+      expect(await prisma.qrCode.count()).toBe(before);
+    });
+
+    it('GET /experiences/mine works with only canCreateQrCodes', async () => {
+      const creator = await seedQrCreator();
+      await seedPublishedExperience(creator.id, { title: 'Só QR' });
+
+      const res = await request(app)
+        .get('/experiences/mine')
+        .set('Authorization', bearerFor(creator.firebaseUid, creator.email));
+      expect(res.status).toBe(200);
+      expect(res.body.data).toHaveLength(1);
+      expect(res.body.data[0].title).toBe('Só QR');
+    });
+
+    it('IDOR: PATCH/DELETE mine of another user returns 404 and leaves DB unchanged', async () => {
+      const owner = await seedQrCreator(TEST_UIDS.user);
+      const experience = await seedPublishedExperience(owner.id);
+      const qr = await seedQrCode({
+        experienceId: experience.id,
+        createdByUserId: owner.id,
+        label: 'Original',
+        xpReward: 15,
+      });
+
+      const other = await seedQrCreator(TEST_UIDS.user2);
+      const otherAuth = bearerFor(other.firebaseUid, other.email);
+
+      const patch = await request(app)
+        .patch(`/qr-codes/mine/${qr.id}`)
+        .set('Authorization', otherAuth)
+        .send({ label: 'Stolen' });
+      expect(patch.status).toBe(404);
+
+      const del = await request(app)
+        .delete(`/qr-codes/mine/${qr.id}`)
+        .set('Authorization', otherAuth);
+      expect(del.status).toBe(404);
+
+      const row = await prisma.qrCode.findUniqueOrThrow({ where: { id: qr.id } });
+      expect(row.label).toBe('Original');
+      expect(row.revokedAt).toBeNull();
+    });
+
+    it('owner can update and revoke own QR via mine routes', async () => {
+      const creator = await seedQrCreator();
+      const experience = await seedPublishedExperience(creator.id);
+      const qr = await seedQrCode({
+        experienceId: experience.id,
+        createdByUserId: creator.id,
+        label: 'Antes',
+      });
+      const auth = bearerFor(creator.firebaseUid, creator.email);
+
+      const patched = await request(app)
+        .patch(`/qr-codes/mine/${qr.id}`)
+        .set('Authorization', auth)
+        .send({ label: 'Depois', xpReward: 22, coinReward: 4 });
+      expect(patched.status).toBe(200);
+      expect(patched.body.data.label).toBe('Depois');
+      expect(patched.body.data.xpReward).toBe(22);
+      expect(patched.body.data.coinReward).toBe(4);
+
+      const revoked = await request(app)
+        .delete(`/qr-codes/mine/${qr.id}`)
+        .set('Authorization', auth);
+      expect(revoked.status).toBe(200);
+      expect(revoked.body.data.status).toBe('revoked');
+    });
   });
 });

@@ -10,7 +10,13 @@ import { wordpressService } from '../../src/services';
 import { publishPressAuthorsService } from '../../src/services/publishPressAuthors.service';
 import { getTestApp } from '../helpers/app';
 import { disconnectPrisma, resetAppTables } from '../helpers/db';
-import { bearerFor, seedAdminUser, seedUser, TEST_UIDS } from '../helpers/seed';
+import {
+  bearerFor,
+  seedAdminUser,
+  seedPublishedExperience,
+  seedUser,
+  TEST_UIDS,
+} from '../helpers/seed';
 import { restoreWordpressMocks, stubCategory } from '../helpers/wordpressMock';
 
 /**
@@ -45,6 +51,7 @@ async function seedLinkedUser(opts: {
   wordpressPasswordEnc?: string | null;
   canCreatePosts?: boolean;
   canCreateExperiences?: boolean;
+  canCreateQrCodes?: boolean;
   createdAt?: Date;
 }) {
   const user = await seedUser({ firebaseUid: opts.firebaseUid, email: opts.email, name: opts.name });
@@ -64,6 +71,7 @@ async function seedLinkedUser(opts: {
       photoUrl: 'https://cdn.example.com/avatar.jpg',
       canCreatePosts: opts.canCreatePosts ?? false,
       canCreateExperiences: opts.canCreateExperiences ?? false,
+      canCreateQrCodes: opts.canCreateQrCodes ?? false,
       ...(opts.createdAt ? { createdAt: opts.createdAt } : {}),
     },
   });
@@ -428,6 +436,7 @@ describe('admin WordPress access operations (M5)', () => {
         credentialsStatus: 'ready',
         canCreatePosts: true,
         canCreateExperiences: false,
+        canCreateQrCodes: false,
       });
       expect(res.body.meta).toEqual({ count: 1, nextCursor: null });
     });
@@ -639,6 +648,7 @@ describe('admin WordPress access operations (M5)', () => {
     const toggles = [
       { flag: 'canCreatePosts', path: 'can-create-posts', other: 'canCreateExperiences' },
       { flag: 'canCreateExperiences', path: 'can-create-experiences', other: 'canCreatePosts' },
+      { flag: 'canCreateQrCodes', path: 'can-create-qr-codes', other: 'canCreateExperiences' },
     ] as const;
 
     for (const { flag, path, other } of toggles) {
@@ -814,6 +824,98 @@ describe('admin WordPress access operations (M5)', () => {
       const res = await request(app).get('/post/mine').set('Authorization', creatorAuth);
       expect(res.status).toBe(403);
       expect(res.body.message).toBe('User is not allowed to create posts');
+    });
+
+    it('toggling canCreateQrCodes unlocks POST /qr-codes and toggling back blocks with 403', async () => {
+      const creator = await seedLinkedUser({
+        firebaseUid: TEST_UIDS.user,
+        wordpressId: null,
+        password: null,
+      });
+      const creatorAuth = bearerFor(creator.firebaseUid, creator.email);
+      await prisma.user.update({
+        where: { id: creator.id },
+        data: { canCreateExperiences: true },
+      });
+      const experience = await seedPublishedExperience(creator.id);
+      const payload = {
+        experienceId: experience.id,
+        label: 'Portão A',
+        xpReward: 25,
+        coinReward: 3,
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+      };
+
+      const before = await request(app).post('/qr-codes').set('Authorization', creatorAuth).send(payload);
+      expect(before.status).toBe(403);
+      expect(before.body.message).toMatch(/not allowed to create QR codes/i);
+      expect(await prisma.qrCode.count()).toBe(0);
+
+      const enable = await request(app)
+        .patch(`/admin/users/${creator.id}/can-create-qr-codes`)
+        .set('Authorization', auth)
+        .send({ enabled: true });
+      expect(enable.status).toBe(200);
+
+      const created = await request(app).post('/qr-codes').set('Authorization', creatorAuth).send(payload);
+      expect(created.status).toBe(201);
+      expect(await prisma.qrCode.count()).toBe(1);
+
+      const disable = await request(app)
+        .patch(`/admin/users/${creator.id}/can-create-qr-codes`)
+        .set('Authorization', auth)
+        .send({ enabled: false });
+      expect(disable.status).toBe(200);
+
+      const blocked = await request(app).post('/qr-codes').set('Authorization', creatorAuth).send(payload);
+      expect(blocked.status).toBe(403);
+      expect(await prisma.qrCode.count()).toBe(1);
+    });
+
+    it('canCreateQrCodes alone does not unlock POST /experiences', async () => {
+      const creator = await seedLinkedUser({
+        firebaseUid: TEST_UIDS.user,
+        wordpressId: null,
+        password: null,
+        canCreateQrCodes: true,
+      });
+      const creatorAuth = bearerFor(creator.firebaseUid, creator.email);
+
+      const res = await request(app)
+        .post('/experiences')
+        .set('Authorization', creatorAuth)
+        .send({
+          title: 'Sem Agenda',
+          description: 'Flag QR sozinha.',
+          coverUrl: 'https://example.com/cover.jpg',
+          venue: 'Praça',
+          startsAt: '2026-12-10T20:00:00.000Z',
+        });
+      expect(res.status).toBe(403);
+      expect(await prisma.experience.count()).toBe(0);
+    });
+
+    it('canCreateExperiences alone does not unlock POST /qr-codes', async () => {
+      const creator = await seedLinkedUser({
+        firebaseUid: TEST_UIDS.user,
+        wordpressId: null,
+        password: null,
+        canCreateExperiences: true,
+      });
+      const creatorAuth = bearerFor(creator.firebaseUid, creator.email);
+      const experience = await seedPublishedExperience(creator.id);
+
+      const res = await request(app)
+        .post('/qr-codes')
+        .set('Authorization', creatorAuth)
+        .send({
+          experienceId: experience.id,
+          label: 'Sem flag QR',
+          xpReward: 10,
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        });
+      expect(res.status).toBe(403);
+      expect(await prisma.qrCode.count()).toBe(0);
     });
   });
 });

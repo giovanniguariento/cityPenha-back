@@ -21,9 +21,26 @@ function clampPercent(value: number): number {
   return Math.min(100, Math.max(0, value));
 }
 
-function progressToTarget(current: number, target: number): number {
-  if (target <= 0) return 100;
-  return clampPercent((current / target) * 100);
+function clamp01(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(1, Math.max(0, value));
+}
+
+/**
+ * XP progress relative to the current level band `[floorXp, next.minXp)`.
+ * Avoids a half-full bar immediately after a level-up when absolute `xp / next.minXp` is used.
+ */
+function bandXpRatio(xp: number, floorXp: number, nextMinXp: number): number {
+  const spanXp = nextMinXp - floorXp;
+  if (spanXp > 0) {
+    return clamp01((xp - floorXp) / spanXp);
+  }
+  return xp >= nextMinXp ? 1 : 0;
+}
+
+function missionRatio(current: number, required: number): number {
+  if (required <= 0) return 1;
+  return clamp01(current / required);
 }
 
 function pickCurrentLevel(
@@ -132,6 +149,7 @@ export async function evaluateLevel(args: {
 
   const idx = levels.findIndex((l) => l.levelNumber === current.levelNumber);
   const next = idx >= 0 ? levels[idx + 1] ?? null : null;
+  const floorXp = current.minXp;
 
   const view: LevelView = {
     levelNumber: current.levelNumber,
@@ -147,18 +165,22 @@ export async function evaluateLevel(args: {
       percentage: 100,
       currentLevel: current.levelNumber,
       nextLevel: null,
-      xp: { current: finalXp, requiredForNext: null },
+      xp: { current: finalXp, requiredForNext: null, bandMinXp: floorXp },
       missions: { current: completedMissionsCount, requiredForNext: null },
     };
   } else {
-    const xpProgress = progressToTarget(finalXp, next.minXp);
-    const missionsProgress = progressToTarget(completedMissionsCount, next.minCompletedMissions);
-    const percentage = clampPercent((xpProgress + missionsProgress) / 2);
+    const xpRatio = bandXpRatio(finalXp, floorXp, next.minXp);
+    const missionsRatio = missionRatio(completedMissionsCount, next.minCompletedMissions);
+    const percentage = clampPercent(((xpRatio + missionsRatio) / 2) * 100);
     progress = {
       percentage: Number(percentage.toFixed(2)),
       currentLevel: current.levelNumber,
       nextLevel: next.levelNumber,
-      xp: { current: finalXp, requiredForNext: next.minXp },
+      xp: {
+        current: finalXp,
+        requiredForNext: next.minXp,
+        bandMinXp: floorXp,
+      },
       missions: { current: completedMissionsCount, requiredForNext: next.minCompletedMissions },
     };
   }

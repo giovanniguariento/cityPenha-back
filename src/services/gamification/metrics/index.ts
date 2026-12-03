@@ -7,6 +7,7 @@ import { totalReadsMetric } from './totalReads.metric';
 import { totalLikesMetric } from './totalLikes.metric';
 import { totalSavesMetric } from './totalSaves.metric';
 import { consecutiveReadingDaysMetric } from './consecutiveReadingDays.metric';
+import { readsTodayMetric } from './readsToday.metric';
 import { categoryReadsMetric } from './categoryReads.metric';
 import { missionsCompletedMetric } from './missionsCompleted.metric';
 import { xpMetric, coinsMetric, currentLevelMetric } from './userScalar.metric';
@@ -26,6 +27,7 @@ export function registerBuiltInMetrics(): void {
   registerMetric(totalLikesMetric);
   registerMetric(totalSavesMetric);
   registerMetric(consecutiveReadingDaysMetric);
+  registerMetric(readsTodayMetric);
   registerMetric(categoryReadsMetric);
   registerMetric(missionsCompletedMetric);
   registerMetric(xpMetric);

@@ -23,6 +23,7 @@ export type AdminWordpressAccessItem = {
   credentialsStatus: WordpressCredentialsStatus;
   canCreatePosts: boolean;
   canCreateExperiences: boolean;
+  canCreateQrCodes: boolean;
 };
 
 function getWordpressLoginUrl(): string {
@@ -46,6 +47,7 @@ function toAdminWordpressAccess(user: User): AdminWordpressAccessItem {
     credentialsStatus,
     canCreatePosts: user.canCreatePosts,
     canCreateExperiences: user.canCreateExperiences,
+    canCreateQrCodes: user.canCreateQrCodes,
   };
 }
 
@@ -184,6 +186,21 @@ export class WordpressAccessAdminService {
     const updated = await prisma.user.update({
       where: { id: userId },
       data: { canCreateExperiences: enabled },
+    });
+    return toAdminWordpressAccess(updated);
+  }
+
+  async setCanCreateQrCodes(
+    userId: string,
+    enabled: boolean
+  ): Promise<AdminWordpressAccessItem> {
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new Error('USER_NOT_FOUND');
+    }
+    const updated = await prisma.user.update({
+      where: { id: userId },
+      data: { canCreateQrCodes: enabled },
     });
     return toAdminWordpressAccess(updated);
   }

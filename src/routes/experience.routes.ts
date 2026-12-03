@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { ExperienceController } from '../controllers/experience.controller';
 import { requireAuth, optionalAuth } from '../middleware/auth';
 import { requireCanCreateExperiences } from '../middleware/requireCanCreateExperiences';
+import { requireCanCreateExperiencesOrQrCodes } from '../middleware/requireCanCreateExperiencesOrQrCodes';
 import { uploadExperienceCover } from '../middleware/uploadExperienceCover';
 import { asyncHandler } from '../middleware/asyncHandler';
 import { writeRateLimit } from '../middleware/writeRateLimit';
@@ -14,13 +15,13 @@ router.get('/', optionalAuth, asyncHandler(c.list));
 router.get(
   '/mine',
   requireAuth,
-  requireCanCreateExperiences,
+  requireCanCreateExperiencesOrQrCodes,
   asyncHandler(c.listMine)
 );
 router.get(
   '/mine/:id',
   requireAuth,
-  requireCanCreateExperiences,
+  requireCanCreateExperiencesOrQrCodes,
   asyncHandler(c.getMine)
 );
 

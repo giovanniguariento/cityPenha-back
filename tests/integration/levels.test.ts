@@ -60,12 +60,12 @@ describe('levels progression (M2) & permanent levels (P0-03)', () => {
         title: 'Iniciante',
       })
     );
-    // xpProgress clamped to 100 (60/40), missionsProgress = 0 (0/1) -> average = 50
+    // Band XP floor=0 span=40 → clamped 100%; missions 0/1 → 0% → average = 50
     expect(blockedRes.body.data.levelProgress).toEqual({
       percentage: 50,
       currentLevel: 1,
       nextLevel: 2,
-      xp: { current: 60, requiredForNext: 40 },
+      xp: { current: 60, requiredForNext: 40, bandMinXp: 0 },
       missions: { current: 0, requiredForNext: 1 },
     });
     expect(blockedRes.body.data.user.xp).toBe(60);
@@ -93,12 +93,12 @@ describe('levels progression (M2) & permanent levels (P0-03)', () => {
     expect(unlockedMe.body.data.level.levelNumber).toBe(2);
     expect(unlockedMe.body.data.user.xp).toBe(75); // 60 + 15
     expect(unlockedMe.body.data.user.coins).toBe(10);
-    // Toward Level 3: xp 75/200 = 37.5%, missions 1/2 = 50% -> 43.75%
+    // Toward Level 3 (band floor=40, span=160): (75-40)/160 = 21.875%, missions 1/2 = 50% → 35.94%
     expect(unlockedMe.body.data.levelProgress).toEqual({
-      percentage: 43.75,
+      percentage: 35.94,
       currentLevel: 2,
       nextLevel: 3,
-      xp: { current: 75, requiredForNext: 200 },
+      xp: { current: 75, requiredForNext: 200, bandMinXp: 40 },
       missions: { current: 1, requiredForNext: 2 },
     });
   });
@@ -139,7 +139,7 @@ describe('levels progression (M2) & permanent levels (P0-03)', () => {
       percentage: 100,
       currentLevel: 3,
       nextLevel: null,
-      xp: { current: 155, requiredForNext: null },
+      xp: { current: 155, requiredForNext: null, bandMinXp: 100 },
       missions: { current: 0, requiredForNext: null },
     });
 
@@ -237,11 +237,12 @@ describe('levels progression (M2) & permanent levels (P0-03)', () => {
 
       const me = await request(app).get('/user/me').set('Authorization', auth);
       expect(me.body.data.level.levelNumber).toBe(2);
+      // Band floor=20: (5-20)/480 clamped to 0%; missions 0/3 = 0% → 0%
       expect(me.body.data.levelProgress).toEqual({
-        percentage: 0.5, // xp 5/500 = 1%, missions 0/3 = 0% -> 0.5%
+        percentage: 0,
         currentLevel: 2,
         nextLevel: 3,
-        xp: { current: 5, requiredForNext: 500 },
+        xp: { current: 5, requiredForNext: 500, bandMinXp: 20 },
         missions: { current: 0, requiredForNext: 3 },
       });
     });

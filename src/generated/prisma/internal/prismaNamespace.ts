@@ -3069,6 +3069,7 @@ export const UserScalarFieldEnum = {
   wordpressPasswordEnc: 'wordpressPasswordEnc',
   canCreatePosts: 'canCreatePosts',
   canCreateExperiences: 'canCreateExperiences',
+  canCreateQrCodes: 'canCreateQrCodes',
   xp: 'xp',
   coins: 'coins',
   highestLevelNumber: 'highestLevelNumber',
@@ -3284,6 +3285,7 @@ export const QrCodeScalarFieldEnum = {
   coinReward: 'coinReward',
   expiresAt: 'expiresAt',
   revokedAt: 'revokedAt',
+  createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3699,7 +3701,8 @@ export const QrCodeOrderByRelevanceFieldEnum = {
   id: 'id',
   code: 'code',
   label: 'label',
-  experienceId: 'experienceId'
+  experienceId: 'experienceId',
+  createdByUserId: 'createdByUserId'
 } as const
 
 export type QrCodeOrderByRelevanceFieldEnum = (typeof QrCodeOrderByRelevanceFieldEnum)[keyof typeof QrCodeOrderByRelevanceFieldEnum]

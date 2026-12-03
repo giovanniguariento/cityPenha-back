@@ -108,6 +108,10 @@ export interface MissionWithProgressView {
   completed: boolean;
   completedAt: string | null;
   isReversible: boolean;
+  /** ISO-8601; `null` = sem início limitado. */
+  startsAt: string | null;
+  /** ISO-8601; `null` = sem prazo. */
+  endsAt: string | null;
 }
 
 export interface BadgeView {
@@ -136,7 +140,12 @@ export interface LevelProgressView {
   percentage: number;
   currentLevel: number;
   nextLevel: number | null;
-  xp: { current: number; requiredForNext: number | null };
+  xp: {
+    current: number;
+    requiredForNext: number | null;
+    /** Floor XP of the current level band (0 when no level). Used for band-relative bars. */
+    bandMinXp: number;
+  };
   missions: { current: number; requiredForNext: number | null };
 }
 

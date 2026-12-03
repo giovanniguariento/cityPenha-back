@@ -18,6 +18,7 @@ import {
 import { resolveShortPostWordpressAuth } from '../helpers/shortPost.helper';
 import { parseTagsInput } from '../helpers/experienceFormat.helper';
 import { buildSafeUploadFilename, requireVerifiedUpload } from '../helpers/uploadContent.helper';
+import { setFeedCacheHeaders } from '../helpers/feedCache.helper';
 import { isAdminUid } from '../middleware/adminAuth';
 import { logger } from '../lib/logger';
 
@@ -165,8 +166,10 @@ export class ExperienceController {
   getBySlug = async (req: Request, res: Response): Promise<void> => {
     const { slug } = req.params;
     if (!slug) throw validationError('Missing slug');
+    const isPersonalized = Boolean(req.appUser?.id);
     const detail = await experienceService.getBySlug(slug, req.appUser?.id);
     if (!detail) throw notFound('Experience not found');
+    setFeedCacheHeaders(res, isPersonalized);
     sendJsonSuccess(res, detail);
   };
 

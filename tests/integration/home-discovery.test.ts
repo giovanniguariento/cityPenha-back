@@ -74,6 +74,48 @@ describe('home / discovery feed composition (L4)', () => {
     expect(auth.headers['vary']).toMatch(/Authorization/i);
   });
 
+  it('exposes xpPerRead from XP_PER_READ on /home, /discovery and GET /post/:slug', async () => {
+    const previous = process.env.XP_PER_READ;
+    process.env.XP_PER_READ = '17';
+    mockWordpressHomeFeed([stubPost(101)]);
+    mockDiscoveryRoot();
+    // Ensure discovery has at least one feed item (worldNews depends on WORLD_NEWS_CATEGORY_IDS).
+    const { toFeedItem } = await import('../../src/helpers/post.helper');
+    const privateApi = discoveryService as unknown as {
+      loadTrendingFeedItems: (avatar?: string) => Promise<unknown[]>;
+    };
+    vi.spyOn(privateApi, 'loadTrendingFeedItems').mockResolvedValue([
+      toFeedItem(stubPost(501)),
+    ]);
+    mockPostDetail();
+
+    try {
+      const home = await request(app).get('/home');
+      expect(home.status).toBe(200);
+      expect(home.body.data.carousel[0]).toEqual(
+        expect.objectContaining({ id: 101, xpPerRead: 17 })
+      );
+
+      const discovery = await request(app).get('/discovery');
+      expect(discovery.status).toBe(200);
+      const trending = discovery.body.data.trendingTopics as Array<{
+        id: number;
+        xpPerRead?: number;
+      }>;
+      expect(trending.length).toBeGreaterThan(0);
+      for (const item of trending) {
+        expect(item.xpPerRead).toBe(17);
+      }
+
+      const post = await request(app).get('/post/post-101');
+      expect(post.status).toBe(200);
+      expect(post.body.data).toEqual(expect.objectContaining({ id: 101, xpPerRead: 17 }));
+    } finally {
+      if (previous === undefined) delete process.env.XP_PER_READ;
+      else process.env.XP_PER_READ = previous;
+    }
+  });
+
   it('GET /home populates savedFolderIds and viewed for authenticated users', async () => {
     const user = await seedUser({ withSystemFolders: true });
     const saved = await prisma.postFolder.findFirstOrThrow({

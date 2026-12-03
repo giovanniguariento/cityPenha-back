@@ -3,6 +3,7 @@ import type { Author } from '../types';
 import type { FeedItem, PostDetailBase } from '../types';
 import type { ICategory } from '../models/category.interface';
 import type { ITag } from '../models/tag.interface';
+import { getXpPerRead } from '../config/gamificationXp';
 import { extractPostVideo, isSingleVideoContent, prepareWatchPageMedia } from './content.helper';
 import type { WordpressService } from '../services/wordpress.service';
 import { HARDCODED_AUTHOR_AVATAR_FALLBACK } from './wordpressDefaultAvatar.helper';
@@ -195,6 +196,7 @@ export function toFeedItem(
     categoryName: '',
     categorySlug: '',
     onlyVideo: isSingleVideoContent(post.content.rendered),
+    xpPerRead: getXpPerRead(),
   } as FeedItem;
 }
 
@@ -256,6 +258,7 @@ export function toPostDetail(
     categoryName: categories[0]?.name ?? '',
     categorySlug: categories[0]?.slug ?? '',
     onlyVideo,
+    xpPerRead: getXpPerRead(),
     ...(video ? { video } : {}),
   };
 }

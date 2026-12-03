@@ -32,6 +32,7 @@ router.post(
 );
 router.get('/me/badges', requireAuth, asyncHandler(userController.listBadges));
 router.get('/me/frequency', requireAuth, asyncHandler(userController.getFrequency));
+router.get('/me/ledger', requireAuth, asyncHandler(userController.getLedger));
 router.get('/me/folders', requireAuth, asyncHandler(userController.listFolders));
 router.get('/me/folders/:folderId/posts', requireAuth, asyncHandler(userController.listPostsInFolder));
 router.post('/me/folders', requireAuth, writeRateLimit, asyncHandler(userController.createFolder));

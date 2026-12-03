@@ -1,5 +1,6 @@
 import type { Experience, Prisma } from '../generated/prisma/client';
 import { prisma } from '../lib/prisma';
+import { brazilTodayYyyyMmDd } from '../lib/brTime';
 import { notFound, forbidden, validationError } from '../lib/httpErrors';
 import {
   formatExperienceDateLabel,
@@ -39,6 +40,15 @@ export interface ExperienceDetailView extends ExperienceListItemView {
   tags: string[];
   liked?: boolean;
   shared?: boolean;
+  /** True when at least one non-revoked, non-expired QR is linked. */
+  hasActiveQrCode: boolean;
+  /** Highest `coinReward` among active linked QRs (0 when none). */
+  activeQrCoinReward: number;
+  /**
+   * Authenticated viewer checked in (any linked QR) on the Brazil calendar day.
+   * Always `false` for anonymous callers. Read-only — never writes.
+   */
+  checkedInToday: boolean;
 }
 
 export interface ExperienceMineView extends ExperienceDetailView {
@@ -62,13 +72,13 @@ function toMeta(row: Experience): ExperienceMetaView {
   };
 }
 
-function toListItem(row: Experience): ExperienceListItemView {
+function toListItem(row: Experience, displayXpReward?: number): ExperienceListItemView {
   return {
     id: row.id,
     slug: row.slug,
     title: row.title,
     coverUrl: row.coverUrl,
-    xpReward: row.xpReward,
+    xpReward: displayXpReward ?? row.xpReward,
     featured: row.featured,
     isAd: row.isAd,
     meta: toMeta(row),
@@ -82,16 +92,90 @@ function toListItem(row: Experience): ExperienceListItemView {
 
 function toDetail(
   row: Experience,
-  viewer?: { liked: boolean; shared: boolean }
+  viewer?: { liked: boolean; shared: boolean },
+  displayXpReward?: number,
+  checkIn?: { hasActiveQrCode: boolean; activeQrCoinReward: number; checkedInToday: boolean }
 ): ExperienceDetailView {
   return {
-    ...toListItem(row),
+    ...toListItem(row, displayXpReward),
     description: row.description,
     tags: asTags(row.tags),
+    hasActiveQrCode: checkIn?.hasActiveQrCode ?? false,
+    activeQrCoinReward: checkIn?.activeQrCoinReward ?? 0,
+    checkedInToday: checkIn?.checkedInToday ?? false,
     ...(viewer
       ? { liked: viewer.liked, shared: viewer.shared }
       : {}),
   };
+}
+
+interface ActiveQrRewards {
+  maxXp: number;
+  maxCoins: number;
+}
+
+/**
+ * Active linked QR rewards per experience: highest xp/coin among non-revoked,
+ * non-expired codes. Used for public badge XP and check-in guidance.
+ */
+async function resolveActiveQrRewardsByExperienceIds(
+  experienceIds: string[]
+): Promise<Map<string, ActiveQrRewards>> {
+  const uniqueIds = [...new Set(experienceIds.filter(Boolean))];
+  const result = new Map<string, ActiveQrRewards>();
+  if (uniqueIds.length === 0) return result;
+
+  const now = new Date();
+  const activeCodes = await prisma.qrCode.findMany({
+    where: {
+      experienceId: { in: uniqueIds },
+      revokedAt: null,
+      expiresAt: { gt: now },
+    },
+    select: { experienceId: true, xpReward: true, coinReward: true },
+  });
+
+  for (const code of activeCodes) {
+    if (!code.experienceId) continue;
+    const prev = result.get(code.experienceId);
+    if (!prev) {
+      result.set(code.experienceId, { maxXp: code.xpReward, maxCoins: code.coinReward });
+      continue;
+    }
+    if (code.xpReward > prev.maxXp) prev.maxXp = code.xpReward;
+    if (code.coinReward > prev.maxCoins) prev.maxCoins = code.coinReward;
+  }
+  return result;
+}
+
+/** @deprecated Prefer resolveActiveQrRewardsByExperienceIds — kept for list XP display. */
+async function resolveDisplayXpByExperienceIds(
+  experienceIds: string[]
+): Promise<Map<string, number>> {
+  const rewards = await resolveActiveQrRewardsByExperienceIds(experienceIds);
+  const result = new Map<string, number>();
+  for (const [id, r] of rewards) {
+    result.set(id, r.maxXp);
+  }
+  return result;
+}
+
+function displayXpFor(row: Experience, overrides: Map<string, number>): number {
+  return overrides.has(row.id) ? overrides.get(row.id)! : row.xpReward;
+}
+
+/** Read-only: did this user scan any QR linked to the experience on the Brazil day? */
+async function hasCheckedInToday(experienceId: string, userId: string): Promise<boolean> {
+  const scanDay = brazilTodayYyyyMmDd();
+  const hit = await prisma.qrCodeScan.findFirst({
+    where: {
+      userId,
+      scanDay,
+      qrCode: { experienceId },
+    },
+    select: { id: true },
+  });
+  return !!hit;
 }
 
 export interface CreateExperienceInput {
@@ -189,8 +273,9 @@ export class ExperienceService {
 
     const hasMore = rows.length > limit;
     const page = hasMore ? rows.slice(0, limit) : rows;
+    const xpOverrides = await resolveDisplayXpByExperienceIds(page.map((r) => r.id));
     return {
-      items: page.map(toListItem),
+      items: page.map((row) => toListItem(row, displayXpFor(row, xpOverrides))),
       nextCursor: hasMore ? page[page.length - 1].id : null,
     };
   }
@@ -201,7 +286,8 @@ export class ExperienceService {
       orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
       take: Math.min(Math.max(limit, 1), 20),
     });
-    return rows.map(toListItem);
+    const xpOverrides = await resolveDisplayXpByExperienceIds(rows.map((r) => r.id));
+    return rows.map((row) => toListItem(row, displayXpFor(row, xpOverrides)));
   }
 
   async listNewForDiscovery(limit = 5): Promise<ExperienceListItemView[]> {
@@ -210,7 +296,8 @@ export class ExperienceService {
       orderBy: [{ featured: 'desc' }, { createdAt: 'desc' }],
       take: Math.min(Math.max(limit, 1), 20),
     });
-    return rows.map(toListItem);
+    const xpOverrides = await resolveDisplayXpByExperienceIds(rows.map((r) => r.id));
+    return rows.map((row) => toListItem(row, displayXpFor(row, xpOverrides)));
   }
 
   async getBySlug(
@@ -222,9 +309,20 @@ export class ExperienceService {
     });
     if (!row) return null;
 
-    if (!viewerId) return toDetail(row);
+    const activeRewards = await resolveActiveQrRewardsByExperienceIds([row.id]);
+    const qr = activeRewards.get(row.id);
+    const displayXp = qr ? qr.maxXp : row.xpReward;
+    const checkIn = {
+      hasActiveQrCode: !!qr,
+      activeQrCoinReward: qr?.maxCoins ?? 0,
+      checkedInToday: false,
+    };
 
-    const [like, share] = await Promise.all([
+    if (!viewerId) {
+      return toDetail(row, undefined, displayXp, checkIn);
+    }
+
+    const [like, share, checkedInToday] = await Promise.all([
       prisma.experienceLike.findUnique({
         where: { experienceId_userId: { experienceId: row.id, userId: viewerId } },
         select: { id: true },
@@ -233,9 +331,15 @@ export class ExperienceService {
         where: { experienceId_userId: { experienceId: row.id, userId: viewerId } },
         select: { id: true },
       }),
+      hasCheckedInToday(row.id, viewerId),
     ]);
 
-    return toDetail(row, { liked: !!like, shared: !!share });
+    return toDetail(
+      row,
+      { liked: !!like, shared: !!share },
+      displayXp,
+      { ...checkIn, checkedInToday }
+    );
   }
 
   async getById(id: string): Promise<Experience | null> {

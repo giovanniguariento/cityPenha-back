@@ -14,6 +14,7 @@ import experienceCommentRoutes from './routes/experienceComment.routes';
 import qrCodeRoutes from './routes/qrCode.routes';
 import ogRoutes from './routes/og.routes';
 import sitemapRoutes from './routes/sitemap.routes';
+import gamificationRoutes from './routes/gamification.routes';
 import { notFoundHandler } from './middleware/notFound';
 import { errorHandler } from './middleware/errorHandler';
 import { requestLogger } from './middleware/requestLogger';
@@ -73,6 +74,7 @@ app.use('/experience-comments', experienceCommentRoutes);
 app.use('/qr-codes', qrCodeRoutes);
 app.use('/og-image', ogRoutes);
 app.use('/sitemap', sitemapRoutes);
+app.use('/gamification', gamificationRoutes);
 
 // 3. 404 + global error handler
 app.use(notFoundHandler);

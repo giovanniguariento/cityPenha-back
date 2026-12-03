@@ -115,6 +115,7 @@ export async function seedQrCode(opts: {
   coinReward?: number;
   expiresAt?: Date;
   revokedAt?: Date | null;
+  createdByUserId?: string | null;
 }) {
   return prisma.qrCode.create({
     data: {
@@ -125,6 +126,7 @@ export async function seedQrCode(opts: {
       coinReward: opts.coinReward ?? 0,
       expiresAt: opts.expiresAt ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       revokedAt: opts.revokedAt ?? null,
+      ...(opts.createdByUserId ? { createdByUserId: opts.createdByUserId } : {}),
     },
   });
 }

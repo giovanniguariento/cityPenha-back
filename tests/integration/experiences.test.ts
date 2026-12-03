@@ -7,6 +7,7 @@ import {
   bearerFor,
   seedAdminUser,
   seedPublishedExperience as seedExperienceWithStatus,
+  seedQrCode,
   seedUser,
   TEST_UIDS,
 } from '../helpers/seed';
@@ -513,6 +514,128 @@ describe('experiences visibility (M7 / Stage B3)', () => {
 
   afterAll(async () => {
     await disconnectPrisma();
+  });
+
+  it('public list/detail xpReward prefers max active QR reward and falls back without QR', async () => {
+    const creator = await seedUser({ firebaseUid: TEST_UIDS.user });
+    const withQr = await seedExperienceWithStatus(creator.id, {
+      slug: 'evento-com-qr',
+      title: 'Com QR',
+      xpReward: 50,
+    });
+    const withoutQr = await seedExperienceWithStatus(creator.id, {
+      slug: 'evento-sem-qr',
+      title: 'Sem QR',
+      xpReward: 40,
+    });
+    await seedQrCode({
+      experienceId: withQr.id,
+      code: 'expqrlow0000001',
+      xpReward: 20,
+    });
+    await seedQrCode({
+      experienceId: withQr.id,
+      code: 'expqrhigh000001',
+      xpReward: 35,
+    });
+    await seedQrCode({
+      experienceId: withQr.id,
+      code: 'expqrexpired0001',
+      xpReward: 99,
+      expiresAt: new Date(Date.now() - 1000),
+    });
+
+    const list = await request(app).get('/experiences');
+    expect(list.status).toBe(200);
+    const items = list.body.data as Array<{ slug: string; xpReward: number }>;
+    expect(items.find((i) => i.slug === 'evento-com-qr')?.xpReward).toBe(35);
+    expect(items.find((i) => i.slug === 'evento-sem-qr')?.xpReward).toBe(40);
+
+    const detailWithQr = await request(app).get('/experiences/evento-com-qr');
+    expect(detailWithQr.status).toBe(200);
+    expect(detailWithQr.body.data.xpReward).toBe(35);
+
+    const detailWithoutQr = await request(app).get('/experiences/evento-sem-qr');
+    expect(detailWithoutQr.status).toBe(200);
+    expect(detailWithoutQr.body.data.xpReward).toBe(40);
+  });
+
+  it('GET /experiences/:slug returns check-in metadata and personalized cache headers (zero writes)', async () => {
+    const creator = await seedUser({ firebaseUid: TEST_UIDS.user });
+    const visitor = await seedUser({ firebaseUid: TEST_UIDS.user2, email: 'visitor@test.com' });
+    const other = await seedUser({ firebaseUid: TEST_UIDS.admin, email: 'other@test.com' });
+    const experience = await seedExperienceWithStatus(creator.id, {
+      slug: 'checkin-meta',
+      title: 'Check-in Meta',
+      xpReward: 10,
+    });
+    const qr = await seedQrCode({
+      experienceId: experience.id,
+      code: 'checkinmeta00001',
+      xpReward: 30,
+      coinReward: 12,
+    });
+
+    const scansBefore = await prisma.qrCodeScan.count();
+
+    const anon = await request(app).get('/experiences/checkin-meta');
+    expect(anon.status).toBe(200);
+    expect(anon.body.data).toMatchObject({
+      hasActiveQrCode: true,
+      activeQrCoinReward: 12,
+      checkedInToday: false,
+      xpReward: 30,
+    });
+    expect(anon.headers['cache-control']).toMatch(/public/);
+
+    const visitorAuth = bearerFor(visitor.firebaseUid, visitor.email);
+    const beforeScan = await request(app)
+      .get('/experiences/checkin-meta')
+      .set('Authorization', visitorAuth);
+    expect(beforeScan.status).toBe(200);
+    expect(beforeScan.body.data.checkedInToday).toBe(false);
+    expect(beforeScan.headers['cache-control']).toBe('private, no-store');
+    expect(beforeScan.headers['vary']).toMatch(/Authorization/i);
+
+    const scan = await request(app)
+      .post('/qr-codes/scan')
+      .set('Authorization', visitorAuth)
+      .send({ code: qr.code });
+    expect(scan.status).toBe(200);
+    expect(scan.body.data.status).toBe('granted');
+    expect(scan.body.data.scanDay).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(scan.body.data.xpGranted).toBe(30);
+    expect(scan.body.data.coinsGranted).toBe(12);
+    expect(scan.body.data.experience.venue).toBeTruthy();
+
+    const afterScan = await request(app)
+      .get('/experiences/checkin-meta')
+      .set('Authorization', visitorAuth);
+    expect(afterScan.status).toBe(200);
+    expect(afterScan.body.data.checkedInToday).toBe(true);
+    expect(afterScan.headers['cache-control']).toBe('private, no-store');
+
+    const otherAuth = bearerFor(other.firebaseUid, other.email);
+    const otherView = await request(app)
+      .get('/experiences/checkin-meta')
+      .set('Authorization', otherAuth);
+    expect(otherView.status).toBe(200);
+    expect(otherView.body.data.checkedInToday).toBe(false);
+
+    const noQr = await seedExperienceWithStatus(creator.id, {
+      slug: 'sem-qr-checkin',
+      title: 'Sem QR',
+    });
+    const noQrRes = await request(app).get(`/experiences/${noQr.slug}`);
+    expect(noQrRes.status).toBe(200);
+    expect(noQrRes.body.data).toMatchObject({
+      hasActiveQrCode: false,
+      activeQrCoinReward: 0,
+      checkedInToday: false,
+    });
+
+    // GET detail must never create scans or mutate ledger-related tables.
+    expect(await prisma.qrCodeScan.count()).toBe(scansBefore + 1);
   });
 
   it('omits draft and archived experiences from GET /experiences and the featured list', async () => {

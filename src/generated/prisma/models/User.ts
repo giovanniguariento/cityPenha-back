@@ -53,6 +53,7 @@ export type UserMinAggregateOutputType = {
   wordpressPasswordEnc: string | null
   canCreatePosts: boolean | null
   canCreateExperiences: boolean | null
+  canCreateQrCodes: boolean | null
   xp: number | null
   coins: number | null
   highestLevelNumber: number | null
@@ -73,6 +74,7 @@ export type UserMaxAggregateOutputType = {
   wordpressPasswordEnc: string | null
   canCreatePosts: boolean | null
   canCreateExperiences: boolean | null
+  canCreateQrCodes: boolean | null
   xp: number | null
   coins: number | null
   highestLevelNumber: number | null
@@ -93,6 +95,7 @@ export type UserCountAggregateOutputType = {
   wordpressPasswordEnc: number
   canCreatePosts: number
   canCreateExperiences: number
+  canCreateQrCodes: number
   xp: number
   coins: number
   highestLevelNumber: number
@@ -129,6 +132,7 @@ export type UserMinAggregateInputType = {
   wordpressPasswordEnc?: true
   canCreatePosts?: true
   canCreateExperiences?: true
+  canCreateQrCodes?: true
   xp?: true
   coins?: true
   highestLevelNumber?: true
@@ -149,6 +153,7 @@ export type UserMaxAggregateInputType = {
   wordpressPasswordEnc?: true
   canCreatePosts?: true
   canCreateExperiences?: true
+  canCreateQrCodes?: true
   xp?: true
   coins?: true
   highestLevelNumber?: true
@@ -169,6 +174,7 @@ export type UserCountAggregateInputType = {
   wordpressPasswordEnc?: true
   canCreatePosts?: true
   canCreateExperiences?: true
+  canCreateQrCodes?: true
   xp?: true
   coins?: true
   highestLevelNumber?: true
@@ -276,6 +282,7 @@ export type UserGroupByOutputType = {
   wordpressPasswordEnc: string | null
   canCreatePosts: boolean
   canCreateExperiences: boolean
+  canCreateQrCodes: boolean
   xp: number
   coins: number
   highestLevelNumber: number
@@ -319,6 +326,7 @@ export type UserWhereInput = {
   wordpressPasswordEnc?: Prisma.StringNullableFilter<"User"> | string | null
   canCreatePosts?: Prisma.BoolFilter<"User"> | boolean
   canCreateExperiences?: Prisma.BoolFilter<"User"> | boolean
+  canCreateQrCodes?: Prisma.BoolFilter<"User"> | boolean
   xp?: Prisma.IntFilter<"User"> | number
   coins?: Prisma.IntFilter<"User"> | number
   highestLevelNumber?: Prisma.IntFilter<"User"> | number
@@ -337,6 +345,7 @@ export type UserWhereInput = {
   experienceShares?: Prisma.ExperienceShareListRelationFilter
   experienceComments?: Prisma.ExperienceCommentListRelationFilter
   experienceCommentLikes?: Prisma.ExperienceCommentLikeListRelationFilter
+  qrCodesCreated?: Prisma.QrCodeListRelationFilter
   qrCodeScans?: Prisma.QrCodeScanListRelationFilter
 }
 
@@ -353,6 +362,7 @@ export type UserOrderByWithRelationInput = {
   wordpressPasswordEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   canCreatePosts?: Prisma.SortOrder
   canCreateExperiences?: Prisma.SortOrder
+  canCreateQrCodes?: Prisma.SortOrder
   xp?: Prisma.SortOrder
   coins?: Prisma.SortOrder
   highestLevelNumber?: Prisma.SortOrder
@@ -371,6 +381,7 @@ export type UserOrderByWithRelationInput = {
   experienceShares?: Prisma.ExperienceShareOrderByRelationAggregateInput
   experienceComments?: Prisma.ExperienceCommentOrderByRelationAggregateInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeOrderByRelationAggregateInput
+  qrCodesCreated?: Prisma.QrCodeOrderByRelationAggregateInput
   qrCodeScans?: Prisma.QrCodeScanOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
@@ -391,6 +402,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   wordpressPasswordEnc?: Prisma.StringNullableFilter<"User"> | string | null
   canCreatePosts?: Prisma.BoolFilter<"User"> | boolean
   canCreateExperiences?: Prisma.BoolFilter<"User"> | boolean
+  canCreateQrCodes?: Prisma.BoolFilter<"User"> | boolean
   xp?: Prisma.IntFilter<"User"> | number
   coins?: Prisma.IntFilter<"User"> | number
   highestLevelNumber?: Prisma.IntFilter<"User"> | number
@@ -409,6 +421,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   experienceShares?: Prisma.ExperienceShareListRelationFilter
   experienceComments?: Prisma.ExperienceCommentListRelationFilter
   experienceCommentLikes?: Prisma.ExperienceCommentLikeListRelationFilter
+  qrCodesCreated?: Prisma.QrCodeListRelationFilter
   qrCodeScans?: Prisma.QrCodeScanListRelationFilter
 }, "id" | "email" | "firebaseUid" | "wordpressId">
 
@@ -425,6 +438,7 @@ export type UserOrderByWithAggregationInput = {
   wordpressPasswordEnc?: Prisma.SortOrderInput | Prisma.SortOrder
   canCreatePosts?: Prisma.SortOrder
   canCreateExperiences?: Prisma.SortOrder
+  canCreateQrCodes?: Prisma.SortOrder
   xp?: Prisma.SortOrder
   coins?: Prisma.SortOrder
   highestLevelNumber?: Prisma.SortOrder
@@ -453,6 +467,7 @@ export type UserScalarWhereWithAggregatesInput = {
   wordpressPasswordEnc?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   canCreatePosts?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   canCreateExperiences?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  canCreateQrCodes?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
   xp?: Prisma.IntWithAggregatesFilter<"User"> | number
   coins?: Prisma.IntWithAggregatesFilter<"User"> | number
   highestLevelNumber?: Prisma.IntWithAggregatesFilter<"User"> | number
@@ -473,6 +488,7 @@ export type UserCreateInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -491,6 +507,7 @@ export type UserCreateInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -507,6 +524,7 @@ export type UserUncheckedCreateInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -525,6 +543,7 @@ export type UserUncheckedCreateInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -541,6 +560,7 @@ export type UserUpdateInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -559,6 +579,7 @@ export type UserUpdateInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -575,6 +596,7 @@ export type UserUncheckedUpdateInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -593,6 +615,7 @@ export type UserUncheckedUpdateInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -609,6 +632,7 @@ export type UserCreateManyInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -629,6 +653,7 @@ export type UserUpdateManyMutationInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -649,6 +674,7 @@ export type UserUncheckedUpdateManyInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -675,6 +701,7 @@ export type UserCountOrderByAggregateInput = {
   wordpressPasswordEnc?: Prisma.SortOrder
   canCreatePosts?: Prisma.SortOrder
   canCreateExperiences?: Prisma.SortOrder
+  canCreateQrCodes?: Prisma.SortOrder
   xp?: Prisma.SortOrder
   coins?: Prisma.SortOrder
   highestLevelNumber?: Prisma.SortOrder
@@ -702,6 +729,7 @@ export type UserMaxOrderByAggregateInput = {
   wordpressPasswordEnc?: Prisma.SortOrder
   canCreatePosts?: Prisma.SortOrder
   canCreateExperiences?: Prisma.SortOrder
+  canCreateQrCodes?: Prisma.SortOrder
   xp?: Prisma.SortOrder
   coins?: Prisma.SortOrder
   highestLevelNumber?: Prisma.SortOrder
@@ -722,6 +750,7 @@ export type UserMinOrderByAggregateInput = {
   wordpressPasswordEnc?: Prisma.SortOrder
   canCreatePosts?: Prisma.SortOrder
   canCreateExperiences?: Prisma.SortOrder
+  canCreateQrCodes?: Prisma.SortOrder
   xp?: Prisma.SortOrder
   coins?: Prisma.SortOrder
   highestLevelNumber?: Prisma.SortOrder
@@ -739,6 +768,11 @@ export type UserSumOrderByAggregateInput = {
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserNullableScalarRelationFilter = {
+  is?: Prisma.UserWhereInput | null
+  isNot?: Prisma.UserWhereInput | null
 }
 
 export type NullableIntFieldUpdateOperationsInput = {
@@ -879,6 +913,22 @@ export type UserUpdateOneRequiredWithoutExperiencesCreatedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutExperiencesCreatedInput, Prisma.UserUpdateWithoutExperiencesCreatedInput>, Prisma.UserUncheckedUpdateWithoutExperiencesCreatedInput>
 }
 
+export type UserCreateNestedOneWithoutQrCodesCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQrCodesCreatedInput, Prisma.UserUncheckedCreateWithoutQrCodesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQrCodesCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutQrCodesCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutQrCodesCreatedInput, Prisma.UserUncheckedCreateWithoutQrCodesCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutQrCodesCreatedInput
+  upsert?: Prisma.UserUpsertWithoutQrCodesCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutQrCodesCreatedInput, Prisma.UserUpdateWithoutQrCodesCreatedInput>, Prisma.UserUncheckedUpdateWithoutQrCodesCreatedInput>
+}
+
 export type UserCreateNestedOneWithoutQrCodeScansInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutQrCodeScansInput, Prisma.UserUncheckedCreateWithoutQrCodeScansInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutQrCodeScansInput
@@ -962,6 +1012,7 @@ export type UserCreateWithoutPostFoldersInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -979,6 +1030,7 @@ export type UserCreateWithoutPostFoldersInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -995,6 +1047,7 @@ export type UserUncheckedCreateWithoutPostFoldersInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1012,6 +1065,7 @@ export type UserUncheckedCreateWithoutPostFoldersInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1044,6 +1098,7 @@ export type UserUpdateWithoutPostFoldersInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1061,6 +1116,7 @@ export type UserUpdateWithoutPostFoldersInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1077,6 +1133,7 @@ export type UserUncheckedUpdateWithoutPostFoldersInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1094,6 +1151,7 @@ export type UserUncheckedUpdateWithoutPostFoldersInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1110,6 +1168,7 @@ export type UserCreateWithoutReadPostsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1127,6 +1186,7 @@ export type UserCreateWithoutReadPostsInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -1143,6 +1203,7 @@ export type UserUncheckedCreateWithoutReadPostsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1160,6 +1221,7 @@ export type UserUncheckedCreateWithoutReadPostsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1192,6 +1254,7 @@ export type UserUpdateWithoutReadPostsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1209,6 +1272,7 @@ export type UserUpdateWithoutReadPostsInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1225,6 +1289,7 @@ export type UserUncheckedUpdateWithoutReadPostsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1242,6 +1307,7 @@ export type UserUncheckedUpdateWithoutReadPostsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1258,6 +1324,7 @@ export type UserCreateWithoutLikedPostsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1275,6 +1342,7 @@ export type UserCreateWithoutLikedPostsInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -1291,6 +1359,7 @@ export type UserUncheckedCreateWithoutLikedPostsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1308,6 +1377,7 @@ export type UserUncheckedCreateWithoutLikedPostsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1340,6 +1410,7 @@ export type UserUpdateWithoutLikedPostsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1357,6 +1428,7 @@ export type UserUpdateWithoutLikedPostsInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1373,6 +1445,7 @@ export type UserUncheckedUpdateWithoutLikedPostsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1390,6 +1463,7 @@ export type UserUncheckedUpdateWithoutLikedPostsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1406,6 +1480,7 @@ export type UserCreateWithoutUserBadgesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1423,6 +1498,7 @@ export type UserCreateWithoutUserBadgesInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -1439,6 +1515,7 @@ export type UserUncheckedCreateWithoutUserBadgesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1456,6 +1533,7 @@ export type UserUncheckedCreateWithoutUserBadgesInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1488,6 +1566,7 @@ export type UserUpdateWithoutUserBadgesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1505,6 +1584,7 @@ export type UserUpdateWithoutUserBadgesInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1521,6 +1601,7 @@ export type UserUncheckedUpdateWithoutUserBadgesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1538,6 +1619,7 @@ export type UserUncheckedUpdateWithoutUserBadgesInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1554,6 +1636,7 @@ export type UserCreateWithoutUserMissionsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1571,6 +1654,7 @@ export type UserCreateWithoutUserMissionsInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -1587,6 +1671,7 @@ export type UserUncheckedCreateWithoutUserMissionsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1604,6 +1689,7 @@ export type UserUncheckedCreateWithoutUserMissionsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1636,6 +1722,7 @@ export type UserUpdateWithoutUserMissionsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1653,6 +1740,7 @@ export type UserUpdateWithoutUserMissionsInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1669,6 +1757,7 @@ export type UserUncheckedUpdateWithoutUserMissionsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1686,6 +1775,7 @@ export type UserUncheckedUpdateWithoutUserMissionsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1702,6 +1792,7 @@ export type UserCreateWithoutRewardLedgerInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1719,6 +1810,7 @@ export type UserCreateWithoutRewardLedgerInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -1735,6 +1827,7 @@ export type UserUncheckedCreateWithoutRewardLedgerInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1752,6 +1845,7 @@ export type UserUncheckedCreateWithoutRewardLedgerInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1784,6 +1878,7 @@ export type UserUpdateWithoutRewardLedgerInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1801,6 +1896,7 @@ export type UserUpdateWithoutRewardLedgerInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1817,6 +1913,7 @@ export type UserUncheckedUpdateWithoutRewardLedgerInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1834,6 +1931,7 @@ export type UserUncheckedUpdateWithoutRewardLedgerInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1850,6 +1948,7 @@ export type UserCreateWithoutCommentsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1867,6 +1966,7 @@ export type UserCreateWithoutCommentsInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -1883,6 +1983,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -1900,6 +2001,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -1932,6 +2034,7 @@ export type UserUpdateWithoutCommentsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1949,6 +2052,7 @@ export type UserUpdateWithoutCommentsInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -1965,6 +2069,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1982,6 +2087,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -1998,6 +2104,7 @@ export type UserCreateWithoutCommentLikesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2015,6 +2122,7 @@ export type UserCreateWithoutCommentLikesInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -2031,6 +2139,7 @@ export type UserUncheckedCreateWithoutCommentLikesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2048,6 +2157,7 @@ export type UserUncheckedCreateWithoutCommentLikesInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2080,6 +2190,7 @@ export type UserUpdateWithoutCommentLikesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2097,6 +2208,7 @@ export type UserUpdateWithoutCommentLikesInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -2113,6 +2225,7 @@ export type UserUncheckedUpdateWithoutCommentLikesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2130,6 +2243,7 @@ export type UserUncheckedUpdateWithoutCommentLikesInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2146,6 +2260,7 @@ export type UserCreateWithoutExperiencesCreatedInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2163,6 +2278,7 @@ export type UserCreateWithoutExperiencesCreatedInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -2179,6 +2295,7 @@ export type UserUncheckedCreateWithoutExperiencesCreatedInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2196,6 +2313,7 @@ export type UserUncheckedCreateWithoutExperiencesCreatedInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2228,6 +2346,7 @@ export type UserUpdateWithoutExperiencesCreatedInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2245,6 +2364,7 @@ export type UserUpdateWithoutExperiencesCreatedInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -2261,6 +2381,7 @@ export type UserUncheckedUpdateWithoutExperiencesCreatedInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2274,6 +2395,163 @@ export type UserUncheckedUpdateWithoutExperiencesCreatedInput = {
   rewardLedger?: Prisma.RewardLedgerUncheckedUpdateManyWithoutUserNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  experienceLikes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutUserNestedInput
+  experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
+  experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
+  experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
+  qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutQrCodesCreatedInput = {
+  id?: string
+  email: string
+  name: string
+  photoUrl?: string | null
+  nickname?: string | null
+  about?: string | null
+  firebaseUid: string
+  wordpressId?: number | null
+  wordpressUsername?: string | null
+  wordpressPasswordEnc?: string | null
+  canCreatePosts?: boolean
+  canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
+  xp?: number
+  coins?: number
+  highestLevelNumber?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  postFolders?: Prisma.PostFolderCreateNestedManyWithoutUserInput
+  readPosts?: Prisma.ReadPostCreateNestedManyWithoutUserInput
+  likedPosts?: Prisma.LikedPostCreateNestedManyWithoutUserInput
+  userMissions?: Prisma.UserMissionCreateNestedManyWithoutUserInput
+  userBadges?: Prisma.UserBadgeCreateNestedManyWithoutUserInput
+  rewardLedger?: Prisma.RewardLedgerCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  commentLikes?: Prisma.CommentLikeCreateNestedManyWithoutUserInput
+  experiencesCreated?: Prisma.ExperienceCreateNestedManyWithoutCreatedByInput
+  experienceLikes?: Prisma.ExperienceLikeCreateNestedManyWithoutUserInput
+  experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
+  experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
+  experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutQrCodesCreatedInput = {
+  id?: string
+  email: string
+  name: string
+  photoUrl?: string | null
+  nickname?: string | null
+  about?: string | null
+  firebaseUid: string
+  wordpressId?: number | null
+  wordpressUsername?: string | null
+  wordpressPasswordEnc?: string | null
+  canCreatePosts?: boolean
+  canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
+  xp?: number
+  coins?: number
+  highestLevelNumber?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  postFolders?: Prisma.PostFolderUncheckedCreateNestedManyWithoutUserInput
+  readPosts?: Prisma.ReadPostUncheckedCreateNestedManyWithoutUserInput
+  likedPosts?: Prisma.LikedPostUncheckedCreateNestedManyWithoutUserInput
+  userMissions?: Prisma.UserMissionUncheckedCreateNestedManyWithoutUserInput
+  userBadges?: Prisma.UserBadgeUncheckedCreateNestedManyWithoutUserInput
+  rewardLedger?: Prisma.RewardLedgerUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  commentLikes?: Prisma.CommentLikeUncheckedCreateNestedManyWithoutUserInput
+  experiencesCreated?: Prisma.ExperienceUncheckedCreateNestedManyWithoutCreatedByInput
+  experienceLikes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutUserInput
+  experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
+  experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
+  experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutQrCodesCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutQrCodesCreatedInput, Prisma.UserUncheckedCreateWithoutQrCodesCreatedInput>
+}
+
+export type UserUpsertWithoutQrCodesCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutQrCodesCreatedInput, Prisma.UserUncheckedUpdateWithoutQrCodesCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutQrCodesCreatedInput, Prisma.UserUncheckedCreateWithoutQrCodesCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutQrCodesCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutQrCodesCreatedInput, Prisma.UserUncheckedUpdateWithoutQrCodesCreatedInput>
+}
+
+export type UserUpdateWithoutQrCodesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  wordpressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  wordpressUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  xp?: Prisma.IntFieldUpdateOperationsInput | number
+  coins?: Prisma.IntFieldUpdateOperationsInput | number
+  highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postFolders?: Prisma.PostFolderUpdateManyWithoutUserNestedInput
+  readPosts?: Prisma.ReadPostUpdateManyWithoutUserNestedInput
+  likedPosts?: Prisma.LikedPostUpdateManyWithoutUserNestedInput
+  userMissions?: Prisma.UserMissionUpdateManyWithoutUserNestedInput
+  userBadges?: Prisma.UserBadgeUpdateManyWithoutUserNestedInput
+  rewardLedger?: Prisma.RewardLedgerUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  commentLikes?: Prisma.CommentLikeUpdateManyWithoutUserNestedInput
+  experiencesCreated?: Prisma.ExperienceUpdateManyWithoutCreatedByNestedInput
+  experienceLikes?: Prisma.ExperienceLikeUpdateManyWithoutUserNestedInput
+  experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
+  experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
+  experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutQrCodesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  photoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nickname?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  about?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  firebaseUid?: Prisma.StringFieldUpdateOperationsInput | string
+  wordpressId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  wordpressUsername?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  xp?: Prisma.IntFieldUpdateOperationsInput | number
+  coins?: Prisma.IntFieldUpdateOperationsInput | number
+  highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  postFolders?: Prisma.PostFolderUncheckedUpdateManyWithoutUserNestedInput
+  readPosts?: Prisma.ReadPostUncheckedUpdateManyWithoutUserNestedInput
+  likedPosts?: Prisma.LikedPostUncheckedUpdateManyWithoutUserNestedInput
+  userMissions?: Prisma.UserMissionUncheckedUpdateManyWithoutUserNestedInput
+  userBadges?: Prisma.UserBadgeUncheckedUpdateManyWithoutUserNestedInput
+  rewardLedger?: Prisma.RewardLedgerUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  commentLikes?: Prisma.CommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  experiencesCreated?: Prisma.ExperienceUncheckedUpdateManyWithoutCreatedByNestedInput
   experienceLikes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutUserNestedInput
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
@@ -2294,6 +2572,7 @@ export type UserCreateWithoutQrCodeScansInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2312,6 +2591,7 @@ export type UserCreateWithoutQrCodeScansInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutQrCodeScansInput = {
@@ -2327,6 +2607,7 @@ export type UserUncheckedCreateWithoutQrCodeScansInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2345,6 +2626,7 @@ export type UserUncheckedCreateWithoutQrCodeScansInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutQrCodeScansInput = {
@@ -2376,6 +2658,7 @@ export type UserUpdateWithoutQrCodeScansInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2394,6 +2677,7 @@ export type UserUpdateWithoutQrCodeScansInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQrCodeScansInput = {
@@ -2409,6 +2693,7 @@ export type UserUncheckedUpdateWithoutQrCodeScansInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2427,6 +2712,7 @@ export type UserUncheckedUpdateWithoutQrCodeScansInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutExperienceLikesInput = {
@@ -2442,6 +2728,7 @@ export type UserCreateWithoutExperienceLikesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2459,6 +2746,7 @@ export type UserCreateWithoutExperienceLikesInput = {
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -2475,6 +2763,7 @@ export type UserUncheckedCreateWithoutExperienceLikesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2492,6 +2781,7 @@ export type UserUncheckedCreateWithoutExperienceLikesInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2524,6 +2814,7 @@ export type UserUpdateWithoutExperienceLikesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2541,6 +2832,7 @@ export type UserUpdateWithoutExperienceLikesInput = {
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -2557,6 +2849,7 @@ export type UserUncheckedUpdateWithoutExperienceLikesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2574,6 +2867,7 @@ export type UserUncheckedUpdateWithoutExperienceLikesInput = {
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2590,6 +2884,7 @@ export type UserCreateWithoutExperienceSharesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2607,6 +2902,7 @@ export type UserCreateWithoutExperienceSharesInput = {
   experienceLikes?: Prisma.ExperienceLikeCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -2623,6 +2919,7 @@ export type UserUncheckedCreateWithoutExperienceSharesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2640,6 +2937,7 @@ export type UserUncheckedCreateWithoutExperienceSharesInput = {
   experienceLikes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2672,6 +2970,7 @@ export type UserUpdateWithoutExperienceSharesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2689,6 +2988,7 @@ export type UserUpdateWithoutExperienceSharesInput = {
   experienceLikes?: Prisma.ExperienceLikeUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -2705,6 +3005,7 @@ export type UserUncheckedUpdateWithoutExperienceSharesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2722,6 +3023,7 @@ export type UserUncheckedUpdateWithoutExperienceSharesInput = {
   experienceLikes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2738,6 +3040,7 @@ export type UserCreateWithoutExperienceCommentsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2755,6 +3058,7 @@ export type UserCreateWithoutExperienceCommentsInput = {
   experienceLikes?: Prisma.ExperienceLikeCreateNestedManyWithoutUserInput
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -2771,6 +3075,7 @@ export type UserUncheckedCreateWithoutExperienceCommentsInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2788,6 +3093,7 @@ export type UserUncheckedCreateWithoutExperienceCommentsInput = {
   experienceLikes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutUserInput
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2820,6 +3126,7 @@ export type UserUpdateWithoutExperienceCommentsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2837,6 +3144,7 @@ export type UserUpdateWithoutExperienceCommentsInput = {
   experienceLikes?: Prisma.ExperienceLikeUpdateManyWithoutUserNestedInput
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -2853,6 +3161,7 @@ export type UserUncheckedUpdateWithoutExperienceCommentsInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2870,6 +3179,7 @@ export type UserUncheckedUpdateWithoutExperienceCommentsInput = {
   experienceLikes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutUserNestedInput
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceCommentLikes?: Prisma.ExperienceCommentLikeUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -2886,6 +3196,7 @@ export type UserCreateWithoutExperienceCommentLikesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2903,6 +3214,7 @@ export type UserCreateWithoutExperienceCommentLikesInput = {
   experienceLikes?: Prisma.ExperienceLikeCreateNestedManyWithoutUserInput
   experienceShares?: Prisma.ExperienceShareCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanCreateNestedManyWithoutUserInput
 }
 
@@ -2919,6 +3231,7 @@ export type UserUncheckedCreateWithoutExperienceCommentLikesInput = {
   wordpressPasswordEnc?: string | null
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: number
   coins?: number
   highestLevelNumber?: number
@@ -2936,6 +3249,7 @@ export type UserUncheckedCreateWithoutExperienceCommentLikesInput = {
   experienceLikes?: Prisma.ExperienceLikeUncheckedCreateNestedManyWithoutUserInput
   experienceShares?: Prisma.ExperienceShareUncheckedCreateNestedManyWithoutUserInput
   experienceComments?: Prisma.ExperienceCommentUncheckedCreateNestedManyWithoutUserInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedCreateNestedManyWithoutCreatedByInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedCreateNestedManyWithoutUserInput
 }
 
@@ -2968,6 +3282,7 @@ export type UserUpdateWithoutExperienceCommentLikesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -2985,6 +3300,7 @@ export type UserUpdateWithoutExperienceCommentLikesInput = {
   experienceLikes?: Prisma.ExperienceLikeUpdateManyWithoutUserNestedInput
   experienceShares?: Prisma.ExperienceShareUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUpdateManyWithoutUserNestedInput
 }
 
@@ -3001,6 +3317,7 @@ export type UserUncheckedUpdateWithoutExperienceCommentLikesInput = {
   wordpressPasswordEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   canCreatePosts?: Prisma.BoolFieldUpdateOperationsInput | boolean
   canCreateExperiences?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  canCreateQrCodes?: Prisma.BoolFieldUpdateOperationsInput | boolean
   xp?: Prisma.IntFieldUpdateOperationsInput | number
   coins?: Prisma.IntFieldUpdateOperationsInput | number
   highestLevelNumber?: Prisma.IntFieldUpdateOperationsInput | number
@@ -3018,6 +3335,7 @@ export type UserUncheckedUpdateWithoutExperienceCommentLikesInput = {
   experienceLikes?: Prisma.ExperienceLikeUncheckedUpdateManyWithoutUserNestedInput
   experienceShares?: Prisma.ExperienceShareUncheckedUpdateManyWithoutUserNestedInput
   experienceComments?: Prisma.ExperienceCommentUncheckedUpdateManyWithoutUserNestedInput
+  qrCodesCreated?: Prisma.QrCodeUncheckedUpdateManyWithoutCreatedByNestedInput
   qrCodeScans?: Prisma.QrCodeScanUncheckedUpdateManyWithoutUserNestedInput
 }
 
@@ -3040,6 +3358,7 @@ export type UserCountOutputType = {
   experienceShares: number
   experienceComments: number
   experienceCommentLikes: number
+  qrCodesCreated: number
   qrCodeScans: number
 }
 
@@ -3057,6 +3376,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   experienceShares?: boolean | UserCountOutputTypeCountExperienceSharesArgs
   experienceComments?: boolean | UserCountOutputTypeCountExperienceCommentsArgs
   experienceCommentLikes?: boolean | UserCountOutputTypeCountExperienceCommentLikesArgs
+  qrCodesCreated?: boolean | UserCountOutputTypeCountQrCodesCreatedArgs
   qrCodeScans?: boolean | UserCountOutputTypeCountQrCodeScansArgs
 }
 
@@ -3164,6 +3484,13 @@ export type UserCountOutputTypeCountExperienceCommentLikesArgs<ExtArgs extends r
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountQrCodesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QrCodeWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountQrCodeScansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.QrCodeScanWhereInput
 }
@@ -3182,6 +3509,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   wordpressPasswordEnc?: boolean
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: boolean
   coins?: boolean
   highestLevelNumber?: boolean
@@ -3200,6 +3528,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   experienceShares?: boolean | Prisma.User$experienceSharesArgs<ExtArgs>
   experienceComments?: boolean | Prisma.User$experienceCommentsArgs<ExtArgs>
   experienceCommentLikes?: boolean | Prisma.User$experienceCommentLikesArgs<ExtArgs>
+  qrCodesCreated?: boolean | Prisma.User$qrCodesCreatedArgs<ExtArgs>
   qrCodeScans?: boolean | Prisma.User$qrCodeScansArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -3219,6 +3548,7 @@ export type UserSelectScalar = {
   wordpressPasswordEnc?: boolean
   canCreatePosts?: boolean
   canCreateExperiences?: boolean
+  canCreateQrCodes?: boolean
   xp?: boolean
   coins?: boolean
   highestLevelNumber?: boolean
@@ -3226,7 +3556,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "photoUrl" | "nickname" | "about" | "firebaseUid" | "wordpressId" | "wordpressUsername" | "wordpressPasswordEnc" | "canCreatePosts" | "canCreateExperiences" | "xp" | "coins" | "highestLevelNumber" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "name" | "photoUrl" | "nickname" | "about" | "firebaseUid" | "wordpressId" | "wordpressUsername" | "wordpressPasswordEnc" | "canCreatePosts" | "canCreateExperiences" | "canCreateQrCodes" | "xp" | "coins" | "highestLevelNumber" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   postFolders?: boolean | Prisma.User$postFoldersArgs<ExtArgs>
   readPosts?: boolean | Prisma.User$readPostsArgs<ExtArgs>
@@ -3241,6 +3571,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   experienceShares?: boolean | Prisma.User$experienceSharesArgs<ExtArgs>
   experienceComments?: boolean | Prisma.User$experienceCommentsArgs<ExtArgs>
   experienceCommentLikes?: boolean | Prisma.User$experienceCommentLikesArgs<ExtArgs>
+  qrCodesCreated?: boolean | Prisma.User$qrCodesCreatedArgs<ExtArgs>
   qrCodeScans?: boolean | Prisma.User$qrCodeScansArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -3261,6 +3592,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     experienceShares: Prisma.$ExperienceSharePayload<ExtArgs>[]
     experienceComments: Prisma.$ExperienceCommentPayload<ExtArgs>[]
     experienceCommentLikes: Prisma.$ExperienceCommentLikePayload<ExtArgs>[]
+    qrCodesCreated: Prisma.$QrCodePayload<ExtArgs>[]
     qrCodeScans: Prisma.$QrCodeScanPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3276,6 +3608,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     wordpressPasswordEnc: string | null
     canCreatePosts: boolean
     canCreateExperiences: boolean
+    canCreateQrCodes: boolean
     xp: number
     coins: number
     /**
@@ -3637,6 +3970,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   experienceShares<T extends Prisma.User$experienceSharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$experienceSharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   experienceComments<T extends Prisma.User$experienceCommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$experienceCommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   experienceCommentLikes<T extends Prisma.User$experienceCommentLikesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$experienceCommentLikesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ExperienceCommentLikePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  qrCodesCreated<T extends Prisma.User$qrCodesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$qrCodesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QrCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   qrCodeScans<T extends Prisma.User$qrCodeScansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$qrCodeScansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QrCodeScanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -3679,6 +4013,7 @@ export interface UserFieldRefs {
   readonly wordpressPasswordEnc: Prisma.FieldRef<"User", 'String'>
   readonly canCreatePosts: Prisma.FieldRef<"User", 'Boolean'>
   readonly canCreateExperiences: Prisma.FieldRef<"User", 'Boolean'>
+  readonly canCreateQrCodes: Prisma.FieldRef<"User", 'Boolean'>
   readonly xp: Prisma.FieldRef<"User", 'Int'>
   readonly coins: Prisma.FieldRef<"User", 'Int'>
   readonly highestLevelNumber: Prisma.FieldRef<"User", 'Int'>
@@ -4336,6 +4671,30 @@ export type User$experienceCommentLikesArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.ExperienceCommentLikeScalarFieldEnum | Prisma.ExperienceCommentLikeScalarFieldEnum[]
+}
+
+/**
+ * User.qrCodesCreated
+ */
+export type User$qrCodesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QrCode
+   */
+  select?: Prisma.QrCodeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QrCode
+   */
+  omit?: Prisma.QrCodeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QrCodeInclude<ExtArgs> | null
+  where?: Prisma.QrCodeWhereInput
+  orderBy?: Prisma.QrCodeOrderByWithRelationInput | Prisma.QrCodeOrderByWithRelationInput[]
+  cursor?: Prisma.QrCodeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QrCodeScalarFieldEnum | Prisma.QrCodeScalarFieldEnum[]
 }
 
 /**

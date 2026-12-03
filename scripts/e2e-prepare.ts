@@ -110,6 +110,7 @@ async function seedDbUsers(): Promise<void> {
         coins: 0,
         canCreatePosts: false,
         canCreateExperiences: false,
+        canCreateQrCodes: false,
       },
     });
     await postFolderService.ensureSystemFoldersForUser(user.id);
@@ -118,7 +119,7 @@ async function seedDbUsers(): Promise<void> {
 
 /**
  * Missão target=1 em total_reads (ativa só com E2E_SEED_READ_ONE_MISSION=1).
- * Quando ativa, a 1ª leitura completa a missão e o front suprime o toast de XP.
+ * Quando ativa, a 1ª leitura completa a missão (toast de missão após o toast de XP).
  */
 async function seedE2eMissions(): Promise<void> {
   const active = process.env.E2E_SEED_READ_ONE_MISSION === '1';

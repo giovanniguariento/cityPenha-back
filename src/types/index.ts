@@ -41,6 +41,8 @@ export interface FeedItem {
   categoryName: string;
   categorySlug: string;
   onlyVideo: boolean;
+  /** XP concedido na primeira leitura autenticada (`XP_PER_READ`). */
+  xpPerRead: number;
   viewed?: boolean;
   /** Total de views (leituras logadas + visitantes anônimos). Presente em GET /home e /discovery. */
   viewsCount?: number;
@@ -85,6 +87,8 @@ export interface PostDetailResponse {
   categoryName: string;
   categorySlug: string;
   onlyVideo: boolean;
+  /** XP concedido na primeira leitura autenticada (`XP_PER_READ`). */
+  xpPerRead: number;
   /** Presente apenas quando `onlyVideo` e o player pôde ser lido do conteúdo. */
   video?: PostVideo;
   /** Total de curtidas (pasta fixa `curtidas` de todos os usuários). */
@@ -159,10 +163,15 @@ export interface AdminWordpressAccessItem {
 /** Dates (YYYY-MM-DD) when the user read at least one post. Returned in GET /user/:id and after recording a read. */
 export type DaysWithReads = string[];
 
-/** Response of GET /user/:id/frequency */
+/** Response of GET /user/me/frequency */
 export interface UserFrequencyResponse {
   daysWithReads: DaysWithReads;
   today: string; // YYYY-MM-DD
+  currentStreak: number;
+  readToday: boolean;
+  graceActive: boolean;
+  /** Distinct posts read on the current Brazil civil day. */
+  readsToday: number;
 }
 
 /** Mission with user progress — usado na lista de missões (getInfo e recordRead). */
@@ -177,6 +186,8 @@ export interface MissionWithProgress {
   progress: number;
   completed: boolean;
   completedAt: string | null; // ISO date
+  startsAt?: string | null;
+  endsAt?: string | null;
 }
 
 /** User level info returned in user endpoints. */
@@ -194,6 +205,7 @@ export interface UserLevelProgress {
   xp: {
     current: number;
     requiredForNext: number | null;
+    bandMinXp: number;
   };
   missions: {
     current: number;

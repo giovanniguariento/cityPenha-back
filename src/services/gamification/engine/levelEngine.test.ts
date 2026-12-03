@@ -177,7 +177,7 @@ describe('evaluateLevel — LEVEL_UP idempotency (M1)', () => {
       percentage: 100,
       currentLevel: 2,
       nextLevel: null,
-      xp: { current: 10, requiredForNext: null },
+      xp: { current: 10, requiredForNext: null, bandMinXp: 50 },
       missions: { current: 0, requiredForNext: null },
     });
     expect(state.highestLevelNumber).toBe(2);
@@ -228,12 +228,12 @@ describe('evaluateLevel — mission gate, multi-level jump & progress math (M2)'
     expect(ledger).toHaveLength(0);
     expect(state.xp).toBe(250);
     expect(state.coins).toBe(0);
-    // xpProgress clamped to 100 (250/50 -> 100), missionsProgress = 50 (1/2 -> 50) -> avg 75
+    // Band XP: floor=0, span=50 → (250-0)/50 clamped to 100%; missions 1/2 = 50% → avg 75
     expect(blocked.progress).toEqual({
       percentage: 75,
       currentLevel: 1,
       nextLevel: 2,
-      xp: { current: 250, requiredForNext: 50 },
+      xp: { current: 250, requiredForNext: 50, bandMinXp: 0 },
       missions: { current: 1, requiredForNext: 2 },
     });
 
@@ -290,13 +290,13 @@ describe('evaluateLevel — mission gate, multi-level jump & progress math (M2)'
     expect(res).toEqual({ level: null, progress: null, rewards: [] });
   });
 
-  it('computes progress.percentage as exact average of clamped XP and mission ratios, and 100 at max level', async () => {
+  it('computes progress.percentage as band-relative XP average with missions, and 100 at max level', async () => {
     const twoLevels = [
       makeLevel({ levelNumber: 1, minXp: 0, minCompletedMissions: 0 }),
       makeLevel({ levelNumber: 2, minXp: 200, minCompletedMissions: 4 }),
     ];
 
-    // 50/200 = 25% XP, 3/4 = 75% missions -> average = 50%
+    // Band floor=0, span=200 → 50/200 = 25% XP, 3/4 = 75% missions -> average = 50%
     const exactAvg = await evaluateLevel({
       tx: createLevelTx({ userId: 'u1', xp: 50, completedMissions: 3 }).tx,
       userId: 'u1',
@@ -306,7 +306,7 @@ describe('evaluateLevel — mission gate, multi-level jump & progress math (M2)'
       percentage: 50,
       currentLevel: 1,
       nextLevel: 2,
-      xp: { current: 50, requiredForNext: 200 },
+      xp: { current: 50, requiredForNext: 200, bandMinXp: 0 },
       missions: { current: 3, requiredForNext: 4 },
     });
 
@@ -349,8 +349,59 @@ describe('evaluateLevel — mission gate, multi-level jump & progress math (M2)'
       percentage: 100,
       currentLevel: 2,
       nextLevel: null,
-      xp: { current: 250, requiredForNext: null },
+      xp: { current: 250, requiredForNext: null, bandMinXp: 200 },
       missions: { current: 5, requiredForNext: null },
+    });
+  });
+
+  it('uses band-relative XP so a fresh level-up starts at 0% XP progress (not absolute xp/next.minXp)', async () => {
+    const threeLevels = [
+      makeLevel({ levelNumber: 1, minXp: 0, minCompletedMissions: 0 }),
+      makeLevel({ levelNumber: 2, minXp: 100, minCompletedMissions: 0 }),
+      makeLevel({ levelNumber: 3, minXp: 300, minCompletedMissions: 2 }),
+    ];
+
+    // Exactly at Level 2 floor with 0/2 missions: absolute would be 100/300 ≈ 33.33%; band is 0%.
+    const atFloor = await evaluateLevel({
+      tx: createLevelTx({
+        userId: 'u-band',
+        xp: 100,
+        completedMissions: 0,
+        highestLevelNumber: 2,
+        existingLedgerSources: ['LEVEL_UP:2'],
+      }).tx,
+      userId: 'u-band',
+      levels: threeLevels,
+      readOnly: true,
+    });
+    expect(atFloor.level?.levelNumber).toBe(2);
+    expect(atFloor.progress).toEqual({
+      percentage: 0,
+      currentLevel: 2,
+      nextLevel: 3,
+      xp: { current: 100, requiredForNext: 300, bandMinXp: 100 },
+      missions: { current: 0, requiredForNext: 2 },
+    });
+
+    // Mid-band: xp=200 → (200-100)/(300-100) = 50%; missions 1/2 = 50% → 50
+    const midBand = await evaluateLevel({
+      tx: createLevelTx({
+        userId: 'u-mid',
+        xp: 200,
+        completedMissions: 1,
+        highestLevelNumber: 2,
+        existingLedgerSources: ['LEVEL_UP:2'],
+      }).tx,
+      userId: 'u-mid',
+      levels: threeLevels,
+      readOnly: true,
+    });
+    expect(midBand.progress).toEqual({
+      percentage: 50,
+      currentLevel: 2,
+      nextLevel: 3,
+      xp: { current: 200, requiredForNext: 300, bandMinXp: 100 },
+      missions: { current: 1, requiredForNext: 2 },
     });
   });
 });
@@ -386,7 +437,7 @@ describe('evaluateLevel — permanent levels (high-water mark, P0-03)', () => {
       percentage: 0,
       currentLevel: 2,
       nextLevel: 3,
-      xp: { current: 0, requiredForNext: 200 },
+      xp: { current: 0, requiredForNext: 200, bandMinXp: 50 },
       missions: { current: 0, requiredForNext: 2 },
     });
     expect(state.highestLevelNumber).toBe(2);
@@ -450,7 +501,7 @@ describe('evaluateLevel — permanent levels (high-water mark, P0-03)', () => {
 
     expect(res.level?.levelNumber).toBe(2);
     expect(res.rewards).toEqual([]);
-    expect(res.progress?.xp).toEqual({ current: 60, requiredForNext: 200 });
+    expect(res.progress?.xp).toEqual({ current: 60, requiredForNext: 200, bandMinXp: 50 });
     expect(ledger).toHaveLength(0);
     expect(state).toEqual({ xp: 60, coins: 0, completedMissions: 1, highestLevelNumber: 0 });
     expect(tx.user.update).not.toHaveBeenCalled();
