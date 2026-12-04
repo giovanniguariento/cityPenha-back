@@ -108,14 +108,19 @@ async function resolveAttachmentResult(
   return null;
 }
 
+/**
+ * WordPress option/attachment tables exist in production (shared MariaDB with WP) but are
+ * absent from `citypenha_test` (Prisma migrations only create app tables). Treat missing
+ * tables / query failures as "no WP default configured" so signup can fall back to Gravatar.
+ */
 async function loadPublishPressDefaultAvatar(): Promise<WordpressDefaultAvatar | null> {
-  const row = await prisma.wp_options.findUnique({
-    where: { option_name: 'multiple_authors_settings_options' },
-    select: { option_value: true },
-  });
-  if (!row?.option_value) return null;
-
   try {
+    const row = await prisma.wp_options.findUnique({
+      where: { option_name: 'multiple_authors_settings_options' },
+      select: { option_value: true },
+    });
+    if (!row?.option_value) return null;
+
     const parsed = unserialize(row.option_value);
     const extracted = extractFromPpmaSettings(parsed);
     if (!extracted) return null;
@@ -126,22 +131,26 @@ async function loadPublishPressDefaultAvatar(): Promise<WordpressDefaultAvatar |
 }
 
 async function loadWordpressCoreDefaultAvatar(): Promise<WordpressDefaultAvatar | null> {
-  const rows = await prisma.wp_options.findMany({
-    where: {
-      option_name: { in: ['avatar_default', 'avatar_default_url'] },
-    },
-    select: { option_name: true, option_value: true },
-  });
+  try {
+    const rows = await prisma.wp_options.findMany({
+      where: {
+        option_name: { in: ['avatar_default', 'avatar_default_url'] },
+      },
+      select: { option_name: true, option_value: true },
+    });
 
-  const byName = new Map(rows.map((r) => [r.option_name, r.option_value]));
-  const avatarDefault = byName.get('avatar_default')?.trim() ?? '';
-  const avatarDefaultUrl = byName.get('avatar_default_url')?.trim() ?? '';
+    const byName = new Map(rows.map((r) => [r.option_name, r.option_value]));
+    const avatarDefault = byName.get('avatar_default')?.trim() ?? '';
+    const avatarDefaultUrl = byName.get('avatar_default_url')?.trim() ?? '';
 
-  if (avatarDefault === 'local' && avatarDefaultUrl && isHttpUrl(avatarDefaultUrl)) {
-    return { url: avatarDefaultUrl };
+    if (avatarDefault === 'local' && avatarDefaultUrl && isHttpUrl(avatarDefaultUrl)) {
+      return { url: avatarDefaultUrl };
+    }
+
+    return null;
+  } catch {
+    return null;
   }
-
-  return null;
 }
 
 function loadEnvDefaultAvatar(): WordpressDefaultAvatar | null {
@@ -171,6 +180,11 @@ async function loadWordpressDefaultAvatarCached(): Promise<WordpressDefaultAvata
   const fromEnv = loadEnvDefaultAvatar();
   cache.set('default', fromEnv);
   return fromEnv;
+}
+
+/** Clears the in-memory WP default-avatar cache (tests that mutate env / seed WP options). */
+export function clearWordpressDefaultAvatarCache(): void {
+  cache.clear();
 }
 
 /**

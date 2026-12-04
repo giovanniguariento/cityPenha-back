@@ -376,6 +376,8 @@ describe('POST /user/signup hardening (M6 / Stage B6)', () => {
     it('falls back to Gravatar (derived from email, no HTTP) when no WP default avatar is configured', async () => {
       const previousEnvAvatar = process.env.DEFAULT_PROFILE_AVATAR_URL;
       delete process.env.DEFAULT_PROFILE_AVATAR_URL;
+      // citypenha_test has no wp_options/wp_posts; cache may retain a prior env default.
+      wordpressDefaultAvatar.clearWordpressDefaultAvatarCache();
       try {
         const wp = mockWordpressSignupCreate({ wordpressUserId: 6002 });
         const syncSpy = vi.spyOn(userAvatarService, 'syncExternalPhoto');
@@ -402,6 +404,7 @@ describe('POST /user/signup hardening (M6 / Stage B6)', () => {
       } finally {
         if (previousEnvAvatar === undefined) delete process.env.DEFAULT_PROFILE_AVATAR_URL;
         else process.env.DEFAULT_PROFILE_AVATAR_URL = previousEnvAvatar;
+        wordpressDefaultAvatar.clearWordpressDefaultAvatarCache();
       }
     });
   });
