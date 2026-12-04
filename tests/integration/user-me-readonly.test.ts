@@ -99,6 +99,8 @@ describe('GET /user/me is side-effect free (P0-04)', () => {
     const res = await request(app).get('/user/me').set('Authorization', auth);
 
     expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+    expect(res.headers['vary']).toMatch(/Authorization/i);
     expect(Object.keys(res.body.data).sort()).toEqual(
       [
         'badges',

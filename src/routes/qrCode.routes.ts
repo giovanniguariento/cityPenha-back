@@ -3,7 +3,7 @@ import { QrCodeController } from '../controllers/qrCode.controller';
 import { requireAuth } from '../middleware/auth';
 import { requireCanCreateQrCodes } from '../middleware/requireCanCreateQrCodes';
 import { asyncHandler } from '../middleware/asyncHandler';
-import { writeRateLimit } from '../middleware/writeRateLimit';
+import { publicReadRateLimit, writeRateLimit } from '../middleware/writeRateLimit';
 
 const router = Router();
 const c = new QrCodeController();
@@ -28,7 +28,7 @@ router.delete(
 );
 
 /** Public preview — no auth, zero writes. */
-router.get('/:code/preview', asyncHandler(c.preview));
+router.get('/:code/preview', publicReadRateLimit, asyncHandler(c.preview));
 router.post('/scan', requireAuth, writeRateLimit, asyncHandler(c.scan));
 
 export default router;

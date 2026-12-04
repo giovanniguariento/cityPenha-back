@@ -255,6 +255,7 @@ export class UserController {
     if (!user) {
       throw unauthorized('Unauthorized');
     }
+    setFeedCacheHeaders(res, true);
     const id = user.id;
     const snapshot = await gamification.getUserSummary(id);
     const today = brazilTodayYyyyMmDd();

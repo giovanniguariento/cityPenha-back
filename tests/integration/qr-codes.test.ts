@@ -120,6 +120,7 @@ describe('qr-codes API', () => {
 
     const res = await request(app).get(`/qr-codes/${qr.code}/preview`);
     expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toBe('public, max-age=30');
     expect(res.body.data).toEqual({
       code: 'previewactive001',
       xpReward: 30,

@@ -70,6 +70,8 @@ export class QrCodeController {
   /** Public, read-only preview for anonymous `/qr/:code` screens. */
   preview = async (req: Request, res: Response): Promise<void> => {
     const code = String(req.params.code ?? '');
+    // Short public cache so CDN/browser can reuse briefly; admin revoke is visible within ~30s.
+    res.set('Cache-Control', 'public, max-age=30');
     const preview = await qrCodeService.preview(code);
     sendJsonSuccess(res, preview);
   };

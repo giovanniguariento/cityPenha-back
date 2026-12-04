@@ -51,3 +51,20 @@ export const ogImageRateLimit = rateLimit({
     res.status(429).type('text/plain').send('Too many requests');
   },
 });
+
+const publicReadWindowMs = Number(process.env.PUBLIC_READ_RATE_LIMIT_WINDOW_MS) || 60_000;
+const publicReadMax = Number(process.env.PUBLIC_READ_RATE_LIMIT_MAX) || 120;
+
+/**
+ * Lightweight per-IP limiter for anonymous public GETs (e.g. QR preview).
+ * Generous defaults so normal traffic and integration tests stay under the cap.
+ */
+export const publicReadRateLimit = rateLimit({
+  windowMs: publicReadWindowMs,
+  max: publicReadMax,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req: Request, res: Response) => {
+    res.status(429).json(rateLimitBody('Too many requests, please try again later'));
+  },
+});
